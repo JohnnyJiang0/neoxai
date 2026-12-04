@@ -316,7 +316,7 @@ body.pvopen:has(#pvside.drag){transition:none}
 .pvmd{padding:20px;width:100%;box-sizing:border-box;overflow:auto}
 .pvnote{color:var(--dim);font-size:12px;margin-bottom:8px}
 .pvmd .cbo .cbt{max-height:none}
-.pvcon{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 12px;font-size:12px;color:#d97706}
+.pvcon{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 12px;font-size:12px;color:var(--fg)}
 .pvcon:empty{display:none}
 .pvmsg{flex:1;min-width:0;max-height:70px;overflow:auto}
 @media(max-width:899px){body.pvopen{padding-right:0}#pvside{width:100vw;border-left:0}.pvgrip{display:none}.pvdev.m{padding:0}.pvdev.m iframe{width:100%;border-radius:0;border:0}}
@@ -364,20 +364,186 @@ dialog.nxp{width:min(1080px,97vw);max-height:94vh;overflow:auto;padding:14px}
 .fi>div{min-width:0}.fi>span{max-width:60%;overflow-x:auto;overflow-y:hidden}
 #fcat .chip.on{border-color:var(--fg)}
 @media(max-width:560px){.pt-tile{width:100%;height:96px}}
+/* =====================================================================
+   NeoXAI 2.0 look, in the theme's own colors (no extra accent color).
+   Everything below only overrides the styles above, so themes keep working.
+   ===================================================================== */
+:root{--card:color-mix(in srgb,var(--fg) 5%,var(--bg));--soft:color-mix(in srgb,var(--fg) 10%,transparent);--shadow:0 10px 40px rgba(0,0,0,.35)}
+:root:not([data-dark="1"]){--shadow:0 10px 30px rgba(0,0,0,.08)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--soft)}
+*{scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+textarea:focus-visible,#nxq:focus-visible,.nxd input:focus-visible{outline:none}
+
+/* header */
+header{padding:14px 20px;border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+header.nx-scrolled{border-bottom-color:var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(16px)}
+h1{letter-spacing:5px;font-size:18px}
+.btn{border-radius:12px;letter-spacing:.5px;text-transform:none;font-size:13px;font-weight:500}
+
+/* hero */
+.hero{max-width:720px;width:100%;padding:20px 0}
+.hero .nx-greet{font-size:14px;color:var(--dim);letter-spacing:1px;margin:0 0 8px;text-transform:none;animation:nxUp .6s both}
+.hero h2{letter-spacing:10px;animation:nxUp .7s .05s both}
+.hero h2+p{letter-spacing:2px;text-transform:none;font-size:15px;margin-bottom:28px;animation:nxUp .7s .1s both}
+.hero .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;text-align:left}
+.hero .chip{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:14px 16px;background:color-mix(in srgb,var(--card) 80%,transparent);
+  line-height:1.35;font-size:14px;text-align:left;animation:nxUp .5s both;animation-delay:calc(.15s + var(--i,0)*.05s)}
+.hero .chip .ci-ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--soft);border:1px solid var(--line)}
+.hero .chip small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.hero .chip:hover{border-color:var(--fg);box-shadow:0 8px 30px var(--line)}
+
+/* messages */
+main{padding:14px 20px 24px;gap:18px}
+.msg{animation:nxIn .35s cubic-bezier(.2,.8,.2,1) both;line-height:1.65;font-size:15.5px}
+.msg.user{background:var(--fg);color:var(--bg);border:0;box-shadow:0 6px 24px var(--line);padding:11px 16px}
+.msg.bot{position:relative;margin-left:38px;max-width:calc(100% - 38px);background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 18px}
+.msg.bot::before{content:"";position:absolute;left:-38px;top:2px;width:28px;height:28px;border-radius:9px;background:var(--fg);box-shadow:0 4px 16px var(--line)}
+.msg.bot::after{content:"N";position:absolute;left:-38px;top:2px;width:28px;height:28px;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--bg);pointer-events:none}
+.msg.err{border-color:#f55}
+.h2{text-transform:none;letter-spacing:.3px;font-size:17px;border-bottom:0;padding-bottom:0;display:flex;align-items:center;gap:8px}
+.h2::before{content:"";width:4px;height:1em;border-radius:4px;background:var(--fg)}
+.h1{font-size:21px}
+.li .bu{opacity:1;font-weight:700}
+table.t{border-radius:12px;overflow:hidden;border-style:hidden;box-shadow:0 0 0 1px var(--line)}
+.t tr:nth-child(even) td{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+
+/* message tools + follow-ups */
+.nxm{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.nxm button{border-radius:999px;padding:4px 11px}
+.nxs{margin-top:10px}
+.nxs .chip{border-radius:999px;background:var(--bubble)}
+
+/* input bar */
+footer{padding:6px 20px 16px}
+.bar{border-radius:26px;padding:8px 8px 8px 10px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.bar:focus-within{border-color:var(--fg);box-shadow:0 0 0 4px var(--soft),var(--shadow)}
+textarea{font-size:15.5px;line-height:1.5}
+textarea::placeholder{color:var(--dim)}
+.send{transition:transform .15s,opacity .2s,box-shadow .2s}
+.send:not(:disabled):hover{transform:scale(1.07)!important;box-shadow:0 6px 26px var(--line)}
+.send:disabled{opacity:.35}
+.note{margin-top:10px;opacity:.8}
+
+/* menus and dialogs */
+.mmenu,#nxmenu,#plusmenu,#nxcmd{box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog,dialog.nxd{border-color:var(--line);box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.nxi.on{box-shadow:inset 3px 0 0 var(--fg)}
+.qo.ok{animation:nxPop .35s}
+
+@keyframes nxIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes nxUp{from{opacity:0;transform:translateY(12px)}}
+@keyframes nxPop{50%{transform:scale(1.03)}}
+@media(max-width:520px){.msg.bot{margin-left:0;max-width:100%}.msg.bot::before,.msg.bot::after{display:none}.hero .chips{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.msg,.hero *,#nxlive{animation:none!important}}
+
+/* daily challenge */
+.nx-daily{text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px;background:color-mix(in srgb,var(--card) 80%,transparent);animation:nxUp .5s .12s both}
+.nx-daily .dl-k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.nx-daily .dl-q{font-size:15px;line-height:1.45}
+.nx-daily .dl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* sketch pad */
+#nxsketch{width:min(760px,96vw)}
+#skc{display:block;width:100%;aspect-ratio:1040/640;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:#fff;touch-action:none;cursor:crosshair}
+#nxsketch .row{align-items:center}#nxsketch .sk-tip{flex:1;font-size:12px;color:var(--dim)}
+#nxsketch .ctabs{align-items:center;flex-wrap:wrap}
+/* shortcuts */
+#nxkeys .kk{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+#nxkeys .kk:last-child{border-bottom:0}
+kbd{font:12px ui-monospace,Menlo,monospace;padding:3px 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--bubble)}
+/* listening */
+body.nx-listening .bar{border-color:var(--fg);box-shadow:0 0 0 4px var(--soft),0 0 30px var(--line)}
+body.nx-listening #nxplus{animation:nxPulse 1.2s infinite}
+@keyframes nxPulse{50%{box-shadow:0 0 0 6px var(--soft)}}
+/* print one answer */
+@media print{
+  html,body,.wrap,main{height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important}
+  body.nx-printing *{visibility:hidden}
+  body.nx-printing #bg,body.nx-printing header,body.nx-printing footer,body.nx-printing #nxside{display:none!important}
+  body.nx-printing .msg.nx-print,body.nx-printing .msg.nx-print *{visibility:visible}
+  body.nx-printing .msg.nx-print{position:absolute;left:0;top:0;margin:0;max-width:100%;width:100%;border:0;box-shadow:none;background:#fff;color:#000;animation:none}
+  body.nx-printing .msg.nx-print::before,body.nx-printing .msg.nx-print::after,body.nx-printing .msg.nx-print .nxm,body.nx-printing .msg.nx-print .nxs{display:none!important}
+}
+/* accounts */
+#nxacct.nx-av{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#nxacctmenu{display:none;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:14px;z-index:9;min-width:240px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#nxacctmenu.open{display:block}
+#nxacctmenu .am-head{padding:10px 12px 2px}#nxacctmenu .am-head b{display:block;font-size:14px}#nxacctmenu .am-head small{display:block;color:var(--dim);font-size:12px;margin-top:2px;word-break:break-all}
+#nxacctmenu .am-sub{padding:2px 12px 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);margin-bottom:4px}
+#nxauth{width:min(420px,94vw)}
+#nxauth .au-lead{margin:4px 0 12px;font-size:14px;color:var(--dim)}
+.au-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:11px 14px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:box-shadow .2s}
+.au-google:hover{box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.au-or{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--dim);font-size:12px}.au-or::before,.au-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.au-form label{margin:12px 0 6px}
+.au-hint{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
+.au-msg{min-height:1.2em;margin:12px 0 0;font-size:13px;color:#f77}.au-msg.ok{color:var(--fg)}
+.au-go{width:100%;margin-top:10px;padding:11px;background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.au-go.au-busy{opacity:.6;cursor:progress}
+.au-links{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:12px}
+.au-links button{background:none;border:0;color:var(--dim);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.au-links button:hover{color:var(--fg)}
+.au-note{margin:14px 0 0;font-size:11.5px;color:var(--dim);text-align:center}
+/* code block toolbar */
+.cbh{flex-wrap:wrap;row-gap:6px}
+.cbh button{display:inline-flex;align-items:center}
+/* focus timer */
+#nxtimer{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-140%);transition:transform .3s;z-index:20;display:flex;align-items:center;gap:4px;padding:7px 8px 7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);font-size:13px;font-variant-numeric:tabular-nums;box-shadow:var(--shadow)}
+#nxtimer.on{transform:translate(-50%,0)}
+#nxtimer button{background:none;border:0;color:var(--dim);cursor:pointer;padding:2px 4px;margin-left:6px}#nxtimer button:hover{color:var(--fg)}
+.mmenu{background:color-mix(in srgb,var(--bg) 97%,transparent)}
+/* model badges */
+.nw.nw2{background:none;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
+.mopt.soon{opacity:.7;cursor:default}.mopt.soon:hover{background:none}
+/* menu line icons */
+.nx-ic{display:inline-grid;place-items:center;vertical-align:-.22em;margin-right:.45em;line-height:0}
+.nx-ic.o{margin:0;vertical-align:middle}
+.nx-ic.r{margin:0 0 0 .45em}
+.nx-ic svg{width:1.15em;height:1.15em;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nx-ic.f svg{fill:currentColor}
+.pmi .nx-ic{width:20px;opacity:.85}.pmi .nx-ic svg{width:18px;height:18px}.pmi:hover .nx-ic{opacity:1}
+.send .nx-ic svg,.att .nx-ic svg{width:20px;height:20px}
+#chats .nx-ic svg,#nxmore .nx-ic svg{width:17px;height:17px}
+.mopt .ic .nx-ic svg{width:16px;height:16px}
+.fch .ic .nx-ic svg{width:26px;height:26px}
+.stp .sn .nx-ic svg{width:13px;height:13px}
+.hero .chip .ci-ic .nx-ic svg{width:18px;height:18px}
+#nxdown{display:grid;place-items:center}
+/* ---- smart extras: live preview, thinking dots, jump button ---- */
+.msg.bot.think{min-width:0;letter-spacing:normal;font-weight:400}
+.nx-dots{display:inline-flex;gap:6px;align-items:center}
+.nx-dots i{width:7px;height:7px;border-radius:50%;background:var(--fg);animation:nxDot 1.1s infinite ease-in-out}
+.nx-dots i:nth-child(2){animation-delay:.15s}.nx-dots i:nth-child(3){animation-delay:.3s}
+.nx-dots span{font-size:12px;color:var(--dim);margin-left:8px;letter-spacing:2px;text-transform:uppercase}
+@keyframes nxDot{0%,80%,100%{transform:scale(.6);opacity:.35}40%{transform:scale(1);opacity:1}}
+.p.nx-answer{margin:10px 0 4px;padding:8px 12px;border:1px solid var(--fg);border-radius:12px}
+.p.nx-check{font-size:13px;color:var(--dim)}
+.nx-meta{font-size:11px;color:var(--dim);margin-left:auto;align-self:center}
+.hero .nx-shuffle{margin-top:14px;background:none;border:0;color:var(--dim);cursor:pointer;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.hero .nx-shuffle:hover{color:var(--fg)}
+#nxlive{display:none;align-items:center;gap:10px;margin:0 6px 8px;padding:6px 8px 6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--glass);backdrop-filter:blur(12px)}
+#nxlive.open{display:flex}
+#nxlive .lv-k{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+#nxlive .lv-v{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#nxlive .lv-v b{font-weight:800;font-size:15px}
+#nxlive button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;color:var(--fg)}
+#nxlive button:hover{border-color:var(--fg)}
+#nxdown{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,8px);opacity:0;pointer-events:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);color:var(--fg);cursor:pointer;transition:opacity .2s,transform .2s;z-index:4}
+#nxdown.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <div class="wrap">
   <header>
-    <button class="btn" id="chats" title="Show or hide chats">☰</button>
+    <button class="btn" id="chats" title="Show or hide chats" aria-label="Show or hide chats"><i data-ic="menu" data-o></i></button>
     <h1><b>NEO</b>X<b>AI</b></h1>
     <div class="sp"></div>
     <a class="btn" href="https://home.neoxai.website" style="text-decoration:none;color:inherit">Home</a>
     <a class="btn" href="https://pricing.neoxai.website" style="text-decoration:none;color:inherit">Pricing</a>
     <button class="btn" id="themes">Themes</button>
-    <button class="btn still" id="nbbtn" title="Question notebook">📒</button>
-    <button class="btn still" id="glbtn" title="Graph Lab">📈</button>
+    <button class="btn still" id="nbbtn" title="Question notebook"><i data-ic="book" data-o></i></button>
+    <button class="btn still" id="glbtn" title="Graph Lab"><i data-ic="graph" data-o></i></button>
     <button class="btn" id="exp">Export</button>
     <button class="btn" id="clear">New</button>
   </header>
@@ -398,29 +564,29 @@ dialog.nxp{width:min(1080px,97vw);max-height:94vh;overflow:auto;padding:14px}
   </main>
   <footer>
     <div id="nxcmd" role="listbox"></div>
-    <button class="btn still" id="nxstop" hidden>■ Stop</button>
+    <button class="btn still" id="nxstop" hidden><i data-ic="stop"></i>Stop</button>
     <div id="prev"></div>
     <div class="bar">
-      <button class="att" id="attach" hidden title="Add a photo of a problem">📷</button><input type="file" id="pick" accept="image/*" multiple hidden>
+      <button class="att" id="attach" hidden title="Add a photo of a problem"><i data-ic="camera" data-o></i></button><input type="file" id="pick" accept="image/*" multiple hidden>
       <textarea id="in" rows="1" placeholder="Ask a math question… or type /help"></textarea>
       <div class="mwrap">
         <div class="mmenu" id="mmenu" role="menu"></div>
-        <button class="btn mbtn" id="models" aria-haspopup="menu" aria-expanded="false"><span id="mname">Neo-1.0 Asteroid</span><span class="nw" id="mnew">NEW</span><span class="car">▾</span></button>
+        <button class="btn mbtn" id="models" aria-haspopup="menu" aria-expanded="false"><span id="mname">Neo-1.0 Asteroid</span><span class="nw" id="mnew">NEW</span><span class="car"><i data-ic="chev" data-o></i></span></button>
       </div>
-      <button class="send" id="send">➤</button>
+      <button class="send" id="send" aria-label="Send"><i data-ic="send" data-o></i></button>
     </div>
     <div class="note" id="note">Johnny made this AI just for fun.</div>
   </footer>
 </div>
 
 <aside id="nxside">
-  <button class="btn still" id="snew">＋ New chat</button>
+  <button class="btn still" id="snew"><i data-ic="plus"></i>New chat</button>
   <input id="nxq" placeholder="Search chats…" autocomplete="off">
   <div id="nxl"></div>
 </aside>
 <div id="nxbk"></div>
 <div id="nxlab" role="dialog" aria-modal="true"><div class="lab">
-  <div class="labh"><button class="tab on" data-t="nb">📒 Notebook</button><button class="tab" data-t="gl">📈 Graph Lab</button><span></span><button id="labx" aria-label="Close">✕</button></div>
+  <div class="labh"><button class="tab on" data-t="nb"><i data-ic="book"></i>Notebook</button><button class="tab" data-t="gl"><i data-ic="graph"></i>Graph Lab</button><span></span><button id="labx" aria-label="Close"><i data-ic="x" data-o></i></button></div>
   <div id="nbv" class="labb">
     <div class="nbt"><input id="nbq" placeholder="Search every question you have asked…" autocomplete="off"><button class="lb" id="nbx">Export</button></div>
     <div id="nbn" class="nbn"></div><div id="nbc" class="nbc"></div><div id="nbl" class="nbl"></div>
@@ -434,13 +600,13 @@ dialog.nxp{width:min(1080px,97vw);max-height:94vh;overflow:auto;padding:14px}
 <dialog id="tdlg">
   <h3>Themes</h3>
   <div class="themes" id="tgrid">
-    <button class="btn" data-t="neo">⚡ Neo</button>
-    <button class="btn" data-t="light">◻ Neo Light</button>
-    <button class="btn" data-t="space">🌌 Space</button>
-    <button class="btn" data-t="kawaii">🌸 Kawaii</button>
-    <button class="btn" data-t="nothing">○ Nothing</button>
-    <button class="btn" data-t="emoji">😎 Emoji</button>
-    <button class="btn" data-t="color">🎨 Color</button>
+    <button class="btn" data-t="neo"><i data-ic="bolt"></i>Neo</button>
+    <button class="btn" data-t="light"><i data-ic="sun"></i>Neo Light</button>
+    <button class="btn" data-t="space"><i data-ic="moon"></i>Space</button>
+    <button class="btn" data-t="kawaii"><i data-ic="flower"></i>Kawaii</button>
+    <button class="btn" data-t="nothing"><i data-ic="circle"></i>Nothing</button>
+    <button class="btn" data-t="emoji"><i data-ic="smile"></i>Emoji</button>
+    <button class="btn" data-t="color"><i data-ic="brush"></i>Color</button>
   </div>
   <label>Your emojis (Emoji theme)</label>
   <input id="emo" placeholder="🔥🐱🚀">
@@ -451,6 +617,73 @@ dialog.nxp{width:min(1080px,97vw);max-height:94vh;overflow:auto;padding:14px}
 
 <script>
 const $=id=>document.getElementById(id);
+/* line icons for the menus (drawn in the theme's text color, no emojis) */
+const NXI={
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+  brush:'<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/>',
+  graph:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>',
+  atom:'<circle cx="12" cy="12" r="1"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+  download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+  focus:'<path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/>',
+  command:'<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+  sigma:'<path d="M18 7V4H6l6 8-6 8h12v-3"/>',
+  ruler:'<path d="M3 21V3l18 18z"/><path d="M7 17v-4l4 4z"/><path d="M3 8h2M3 12h2M3 16h2"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  send:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  left:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  right:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  flower:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 7 10 4 12 3c2 1 2 4 0 6.5M14.5 12c2.5-2 5.5-2 6.5 0-1 2-4 2-6.5 0M12 14.5c2 2.5 2 5.5 0 6.5-2-1-2-4 0-6.5M9.5 12C7 14 4 14 3 12c1-2 4-2 6.5 0"/>',
+  circle:'<circle cx="12" cy="12" r="9"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  memory:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  volume:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  redo:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  play:'<path d="M7 4v16l13-8z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  thumb:'<path d="M7 10v11H3V10z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.6 21H7"/>',
+  cube:'<path d="m21 16-9 5-9-5V8l9-5 9 5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  cards:'<rect x="2" y="7" width="14" height="14" rx="2"/><path d="M8 3h12a2 2 0 0 1 2 2v12"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01"/>',
+  percent:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  swap:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
+/* IC: icon followed by text; ICo: icon on its own. Extra classes: 'f' filled, 'r' sits after text. */
+const IC=(n,x)=>'<span class="nx-ic'+(x?' '+x:'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(NXI[n]||'')+'</svg></span>';
+const ICo=(n,x)=>IC(n,'o'+(x?' '+x:''));
+const nxIcon=n=>{ const t=document.createElement('template'); t.innerHTML=ICo(n); return t.content.firstChild; };
+// icons written in the page's HTML as <i data-ic="name"></i> (add data-o for an icon on its own)
+document.querySelectorAll('i[data-ic]').forEach(i=>{ i.outerHTML=i.hasAttribute('data-o')?ICo(i.dataset.ic):IC(i.dataset.ic); });
 const chat=$('chat'),inp=$('in'),sendBtn=$('send'),tdlg=$('tdlg'),note=$('note');
 let th={theme:'neo',emoji:'🔥🐱🚀',color:'#1a1a2e'};
 try{th={...th,...JSON.parse(localStorage.getItem('neoxai-theme')||'{}')};}catch(e){}
@@ -458,9 +691,13 @@ let history=[],busy=false,sample=null;
 
 /* ---------- models ---------- */
 const MODELS=[
-  {id:'asteroid',name:'Neo-1.0 Asteroid',d:'The builder. Writes working code and always designs it beautifully: websites, apps, games and UI with a live project preview.',isNew:true,ph:'Describe what to build… or type /help'},
-  {id:'galaxy',name:'Neo-1.0 Galaxy',d:'The thinker. Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks.',isNew:true,ph:'Ask a math question… or type /help'}];
+  {id:'asteroid',name:'Neo-1.0 Asteroid',badge:'UNTIL DEC 23',d:'The builder. Writes working code and always designs it beautifully: websites, apps, games and UI with a live project preview.',ph:'Describe what to build… or type /help'},
+  {id:'galaxy',name:'Neo-1.0 Galaxy',badge:'UNTIL DEC 23',d:'The thinker. Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'},
+  {id:'nebula',name:'Neo-1.0 Nebula',badge:'COMING SOON',soon:true,lock:true,d:'The coach, named after the clouds where stars are born. Will lead you with hints and questions so you solve it yourself.'},
+  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'COMING SOON',soon:true,lock:true,d:'The next generation of Asteroid.'},
+  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'COMING SOON',soon:true,lock:true,d:'The next generation of Galaxy.'}];
 let mid='asteroid'; try{ mid=localStorage.getItem('neoxai-model')||mid; }catch(e){}
+if(mid==='nova'||mid==='polaris') mid='nebula';   // earlier names of Nebula
 if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid';   // older saved choices (NeoStandard, NeoLight) become Asteroid
 const OLD=[{name:'NeoStandard 1.0',d:'Fast answers, graphs, quizzes and photo problems.'},{name:'NeoLight 1.5',d:'Everything: code files, Graph Lab, notebook, memory, 3D and step-by-step.'},{name:'Neo-2.7 Research Tester',d:'Research test build.',tag:'UNAVAILABLE',note:'Unavailable and outdated.'}];
 let showOld=false;
@@ -468,18 +705,18 @@ const curModel=()=>MODELS.find(m=>m.id===mid), mbtn=$('models'), menu=$('mmenu')
 function renderModels(){
   $('mname').textContent=curModel().name; $('mnew').hidden=!curModel().isNew; inp.placeholder=curModel().ph||inp.placeholder; menu.textContent='';
   for(const m of MODELS){
-    const b=document.createElement('button'); b.className='mopt'+(m.lock?' lock':'')+(m.id===mid?' on':'');
+    const b=document.createElement('button'); b.className='mopt'+(m.lock?' lock':'')+(m.soon?' soon':'')+(m.id===mid?' on':'');
     b.dataset.m=m.id; b.setAttribute('role','menuitem'); if(m.lock) b.setAttribute('aria-disabled','true');
     const info=document.createElement('div'), n=document.createElement('b'), s=document.createElement('span'), ic=document.createElement('div');
-    n.textContent=m.name; if(m.isNew){ const nw=document.createElement('em'); nw.className='nw'; nw.textContent='NEW'; n.appendChild(nw); } s.textContent=m.d; info.append(n,s);
-    ic.className='ic'; ic.textContent=m.lock?'🔒':(m.id===mid?'✓':'');
+    n.textContent=m.name; if(m.badge||m.isNew){ const nw=document.createElement('em'); nw.className='nw'+(m.isNew?'':' nw2'); nw.textContent=m.badge||'NEW'; n.appendChild(nw); } s.textContent=m.d; info.append(n,s);
+    ic.className='ic'; ic.innerHTML=m.lock?ICo('lock'):(m.id===mid?ICo('check'):'');
     b.append(info,ic); menu.appendChild(b);
   }
   if(showOld) for(const m of OLD){
     const b=document.createElement('button'); b.className='mopt lock'; b.setAttribute('role','menuitem'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1;
     const info=document.createElement('div'), n=document.createElement('b'), s=document.createElement('span'), ic=document.createElement('div');
     n.textContent=m.name; const rt=document.createElement('em'); rt.className='nw'; rt.style.background='var(--line)'; rt.style.color='var(--dim)'; rt.textContent=m.tag||'OUTDATED'; n.appendChild(rt);
-    s.textContent=m.d+' '+(m.note||'Outdated and no longer available.'); info.append(n,s); ic.className='ic'; ic.textContent='🔒'; b.append(info,ic); menu.appendChild(b);
+    s.textContent=m.d+' '+(m.note||'Outdated and no longer available.'); info.append(n,s); ic.className='ic'; ic.innerHTML=ICo('lock'); b.append(info,ic); menu.appendChild(b);
   }
   const tg=document.createElement('button'); tg.type='button'; tg.className='mopt'; tg.id='oldtg'; tg.style.justifyContent='center'; tg.style.color='var(--dim)'; tg.style.fontSize='12px';
   tg.textContent=showOld?'Hide outdated models':'Show outdated models';
@@ -489,7 +726,7 @@ function renderModels(){
 function toggleMenu(open){ menu.classList.toggle('open',open); mbtn.setAttribute('aria-expanded',open); }
 mbtn.onclick=e=>{ e.stopPropagation(); toggleMenu(!menu.classList.contains('open')); };
 menu.onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-m]'); if(!b) return;
-  const m=MODELS.find(x=>x.id===b.dataset.m); if(!m||m.lock) return;
+  const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+' is coming soon.'; setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); return; } if(!m||m.lock) return;
   mid=m.id; try{localStorage.setItem('neoxai-model',mid);}catch(e){} renderModels(); toggleMenu(false); inp.focus(); };
 document.addEventListener('click',()=>toggleMenu(false));
 addEventListener('keydown',e=>{ if(e.key==='Escape') toggleMenu(false); });
@@ -499,10 +736,10 @@ renderModels();
 let dl=null,imgCaps=null,deepNext=false,ctl=null; sample=true;
 fetch('/api/chat').then(r=>r.json()).then(i=>{ if(i&&i.vision){ imgCaps={maxCount:3,maxInputBytes:20e6}; $('pick').accept='image/*'; $('attach').hidden=false; } }).catch(()=>{});
 async function ask(msgs,onText,opts){
-  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast)})});
+  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast)})});
   if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; throw er; }
   try{ const sh=res.headers.get('X-Neo-Sources'); if(sh){ const si=JSON.parse(decodeURIComponent(sh)), sq=si.find(x=>x.search), pg=si.filter(x=>!x.search), ok=pg.filter(x=>x.ok).map(x=>x.host), bad=pg.filter(x=>!x.ok).map(x=>x.host);
-    note.textContent=[sq?(sq.ok?'🔎 Searched the web: '+sq.search:'⚠ Web search failed'):'',ok.length?'🔗 Read '+ok.join(', '):'',bad.length?'⚠ Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },7000); } }catch(e){}
+    note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },7000); } }catch(e){}
   const rd=res.body.getReader(),dec=new TextDecoder(); let buf='',out='';
   for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); const L=buf.split('\n'); buf=L.pop();
     for(let l of L){ l=l.trim(); if(!l.startsWith('data:')) continue; l=l.slice(5).trim(); if(l==='[DONE]') continue;
@@ -526,7 +763,7 @@ async function send(text,isAuto){
   const um={role:'user',content:text}; if(ims.length) um.imgs=ims.map(p=>p.thumb); history.push(um); add('user',text,um.imgs); pend=[]; drawPrev();
   const lr=cm&&cm.local!==undefined?cm.local:(ims.length?null:auto(text));
   if(lr){ const lb=add('bot',''); render(lb,lr); history.push({role:'assistant',content:lr}); persist(); addTools(lb,lr); chat.scrollTop=chat.scrollHeight; busy=false; sendBtn.disabled=!sample; inp.focus(); return; }
-  const b=add('bot','.'); b.classList.add('think'); let dn=1; const dt=setInterval(()=>{ dn=dn%3+1; b.textContent='.'.repeat(dn); },380); const stopDots=()=>{ clearInterval(dt); b.classList.remove('think'); };
+  const b=add('bot',''); b.classList.add('think'); const dotsEl=document.createElement('span'); dotsEl.className='nx-dots'; dotsEl.innerHTML='<i></i><i></i><i></i><span></span>'; b.appendChild(dotsEl); const dsay=(mid==='asteroid2'?['Reading the code','Planning the solution','Writing the code','Reviewing for bugs']:mid==='galaxy'?['Thinking deeply','Exploring the idea','Checking each step','Double-checking']:mid==='nebula'?['Reading your question','Finding a good hint','Choosing the next step','Almost there']:['Thinking','Working it out','Checking the answer','Almost there']).map(x=>x+'…'); let dn=0; dotsEl.lastChild.textContent=dsay[0]; const dt=setInterval(()=>{ dn=Math.min(dn+1,dsay.length-1); dotsEl.lastChild.textContent=dsay[dn]; },2600); const stopDots=()=>{ clearInterval(dt); b.classList.remove('think'); };
   const hh=history.slice(-30); while(hh.length&&hh[0].role!=='user') hh.shift();
   const urls=(await Promise.all(ims.map(p=>shrink(p.file).catch(()=>null)))).filter(Boolean);
   const msgs=hh.map(m=>{ let c=m.content; if(m.imgs&&m.imgs.length) c=(m===um?'The person attached '+m.imgs.length+' photo(s) of a question. Read the photo carefully, say what the problem is, then solve it step by step. ':'[Earlier the person sent a photo.] ')+c;
@@ -550,17 +787,18 @@ async function send(text,isAuto){
       raw+=more; part=raw; }
     flush(); if(openFiles(raw)>0) raw+='\n[[/file]]';
     const r={text:noMem(raw)}, fx=factsOf(raw); remember(fx);
-    stopDots(); render(b,r.text); chat.scrollTop=chat.scrollHeight; history.push({role:'assistant',content:r.text}); addTools(b,r.text); if(fx.length){ const k=document.createElement('div'); k.className='nxk'; k.textContent='🧠 Remembered: '+fx.join(' · '); b.appendChild(k); }
+    stopDots(); render(b,r.text); chat.scrollTop=chat.scrollHeight; history.push({role:'assistant',content:r.text}); addTools(b,r.text); if(fx.length){ const k=document.createElement('div'); k.className='nxk'; k.innerHTML=IC('memory'); k.append('Remembered: '+fx.join(' · ')); b.appendChild(k); }
     if(!chats.includes(cur)) chats.unshift(cur); cur.title=cur.title||history[0].content.slice(0,50); cur.ts=Date.now(); saveChats(); okDone=true;
   }catch(e){
     flush(); stopDots(); if(e&&e.name==='AbortError'){ const pt=noMem(part).trim(); if(pt){ render(b,pt); history.push({role:'assistant',content:pt}); addTools(b,pt); persist(); } else { history.pop(); b.remove(); } busy=false; sendBtn.disabled=!sample; $('nxstop').hidden=true; ctl=null; inp.focus(); return; }
     history.pop(); b.classList.add('err');
-    b.textContent=e&&e.status===429?'NeoXAI is busy right now. Please try again in a moment.':e&&e.message&&e.message!=='empty'?'Something went wrong: '+e.message:'Something went wrong. Please try again.';
+    if(e&&e.status===401){ inp.value=text; inp.dispatchEvent(new Event('input')); if(window.nxOpenAuth) window.nxOpenAuth('Sign in to keep chatting with NeoXAI.'); }
+    b.textContent=e&&e.status===401?'Please sign in to keep chatting. Your question is still in the box after you sign in.':e&&e.status===429?'NeoXAI is busy right now. Please try again in a moment.':e&&e.message&&e.message!=='empty'?'Something went wrong: '+e.message:'Something went wrong. Please try again.';
   }
   $('nxstop').hidden=true; ctl=null;
   busy=false; sendBtn.disabled=!sample; inp.focus();
   // Auto-repair: if the page or script Asteroid just wrote does not even parse, send it back for a fix (at most twice in a row).
-  if(okDone&&mid==='asteroid'){ if(!isAuto) autoN=0; const fm=b._files||new Map(), se=syntaxErrs(fm); if(se.length&&autoN<2){ autoN++; setTimeout(()=>send('🛠 Auto-fix: '+fixPrompt('your code',se,fm.size>1),true),500); } }
+  if(okDone&&(mid==='asteroid'||mid==='asteroid2')){ if(!isAuto) autoN=0; const fm=b._files||new Map(), se=syntaxErrs(fm); if(se.length&&autoN<2){ autoN++; setTimeout(()=>send('Auto-fix: '+fixPrompt('your code',se,fm.size>1),true),500); } }
 }
 sendBtn.onclick=()=>send();
 inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
@@ -587,12 +825,12 @@ function runCode(js,code,out){ const ifr=document.createElement('iframe'); ifr.s
   setTimeout(()=>{ if(!n&&out.isConnected) pre.textContent='(no output; use console.log to print results)'; },1500); }
 function codeBox(lang,code){ lang=(lang||'').toLowerCase(); const box=document.createElement('div'); box.className='cb';
   const bar=document.createElement('div'); bar.className='cbh'; const nm=document.createElement('span'); nm.textContent=lang||'code'; bar.appendChild(nm);
-  const mkb=(t,f)=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>f(b); bar.appendChild(b); };
+  const mkb=(t,f)=>{ const b=document.createElement('button'); b.innerHTML=t; b.onclick=()=>f(b); bar.appendChild(b); };
   mkb('Copy',async b=>{ try{ await navigator.clipboard.writeText(code); b.textContent='Copied'; }catch(e){ b.textContent='Can’t copy'; } setTimeout(()=>{ b.textContent='Copy'; },1500); });
   mkb('Save',()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'})); a.download='code.'+(EXT[lang]||'txt'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
   const pre=document.createElement('pre'); pre.appendChild(hl(code,lang)); box.append(bar,pre);
   const js=/^(js|javascript|mjs)$/.test(lang);
-  if(js||lang==='html'){ let out=null; mkb(js?'▶ Run':'▶ Preview',b=>{ if(out){ out.remove(); out=null; b.textContent=js?'▶ Run':'▶ Preview'; return; } out=document.createElement('div'); out.className='cbo'; box.appendChild(out); b.textContent='■ Close'; runCode(js,code,out); }); }
+  if(js||lang==='html'){ let out=null; mkb(js?IC('play')+'Run':IC('play')+'Preview',b=>{ if(out){ out.remove(); out=null; b.innerHTML=js?IC('play')+'Run':IC('play')+'Preview'; return; } out=document.createElement('div'); out.className='cbo'; box.appendChild(out); b.innerHTML=IC('stop')+'Close'; runCode(js,code,out); }); }
   return box; }
 /* ---------- photos ---------- */
 let pend=[];
@@ -610,7 +848,7 @@ inp.addEventListener('paste',e=>{ const f=[...((e.clipboardData&&e.clipboardData
 /* ---------- saved chats ---------- */
 let chats=[],cur=null; const heroNode=$('hero');
 try{ chats=JSON.parse(localStorage.getItem('neoxai-chats')||'[]'); }catch(e){}
-const saveChats=()=>{ try{ localStorage.setItem('neoxai-chats',JSON.stringify(chats.slice(0,40))); }catch(e){} renderSide(); };
+const saveChats=()=>{ try{ localStorage.setItem('neoxai-chats',JSON.stringify(chats.slice(0,40))); }catch(e){} renderSide(); window.nxOnSave&&window.nxOnSave(); };
 function newChat(){ if(busy) return; cur={id:Date.now(),title:'',ts:Date.now(),msgs:[]}; history=cur.msgs; chat.replaceChildren(heroNode); renderSide(); closeSideMobile(); }
 function openChat(c){ if(busy) return; cur=c; history=c.msgs; chat.replaceChildren(); c.msgs.forEach(m=>{ if(m.role==='user') add('user',m.content,m.imgs); else{ const b=add('bot',''); render(b,m.content); b._t=m.content; } }); const lb=[...chat.querySelectorAll('.msg.bot')].pop(); if(lb&&lb._t) addTools(lb,lb._t); chat.scrollTop=chat.scrollHeight; renderSide(); closeSideMobile(); }
 const wide=()=>matchMedia('(min-width:900px)').matches;
@@ -623,11 +861,11 @@ function renderSide(){ const L=$('nxl'); if(!L) return; const q=$('nxq').value.t
   list.forEach(c=>{ const g=grp(c.ts); if(g!==last){ const h=document.createElement('div'); h.className='nxg'; h.textContent=g; L.appendChild(h); last=g; }
     const d=document.createElement('div'); d.className='nxi'+(c===cur?' on':''); d.onclick=()=>openChat(c);
     const t=document.createElement('span'); t.className='nxt'; t.textContent=c.title||'New chat'; t.title=t.textContent;
-    const mkb=(l,tt,f)=>{ const x=document.createElement('button'); x.textContent=l; x.title=tt; x.onclick=e=>{ e.stopPropagation(); f(x); }; return x; };
-    const ed=mkb('✎','Rename',()=>{ const i=document.createElement('input'); i.className='nxr'; i.value=c.title||''; i.onclick=e=>e.stopPropagation(); t.replaceWith(i); i.focus(); i.select(); let fin=0;
+    const mkb=(l,tt,f)=>{ const x=document.createElement('button'); x.innerHTML=l; x.title=tt; x.onclick=e=>{ e.stopPropagation(); f(x); }; return x; };
+    const ed=mkb(ICo('pencil'),'Rename',()=>{ const i=document.createElement('input'); i.className='nxr'; i.value=c.title||''; i.onclick=e=>e.stopPropagation(); t.replaceWith(i); i.focus(); i.select(); let fin=0;
       const done=ok=>{ if(fin) return; fin=1; if(ok&&i.value.trim()){ c.title=i.value.trim().slice(0,60); saveChats(); } else renderSide(); };
       i.onkeydown=e=>{ if(e.key==='Enter') done(true); if(e.key==='Escape') done(false); }; i.onblur=()=>done(true); });
-    let arm=0; const del=mkb('✕','Delete this chat and what I learned in it',x=>{ if(!arm){ arm=1; x.textContent='Delete?'; x.classList.add('warn'); setTimeout(()=>{ arm=0; x.textContent='✕'; x.classList.remove('warn'); },2500); return; }
+    let arm=0; const del=mkb(ICo('x'),'Delete this chat and what I learned in it',x=>{ if(!arm){ arm=1; x.textContent='Delete?'; x.classList.add('warn'); setTimeout(()=>{ arm=0; x.innerHTML=ICo('x'); x.classList.remove('warn'); },2500); return; }
       chats=chats.filter(k=>k!==c); if(cur===c) newChat(); saveChats(); });
     d.append(t,ed,del); L.appendChild(d); }); }
 $('chats').onclick=()=>document.body.classList.toggle('nxsb');
@@ -636,7 +874,7 @@ $('snew').onclick=()=>newChat();
 $('nxq').oninput=renderSide;
 addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); document.body.classList.add('nxsb'); $('nxq').focus(); } });
 if(wide()) document.body.classList.add('nxsb');
-const HELP='**What I can do**\n- Type a calculation like `12*(3+4)^2` and I answer instantly\n- Type `y = x^2 - 4` and I draw it instantly\n- `/solve x^2 - 5x + 6 = 0` finds the roots and plots them\n- `/graph sin(x)` draws a function\n- `/quiz fractions`, `/flash topic`, `/steps problem`, `/explain topic`, `/hint problem`, `/code task` and `/debug code` ask the AI\n- `/memory` shows what I remember about you\n- `/3d cylinder r=3 h=5` shows a 3D shape you can spin, and `/stats`, `/factor`, `/convert` are instant tools\n- `/notes` makes study notes from this chat and `/plan topic` makes a study plan\n- `/notebook` collects every question you ask, and `/lab a*x^2+b*x+c` opens a graph with sliders\n- `/periodic` opens the periodic table with every element explained (try `/periodic Fe`)\n- 🧠 Deeper re-answers with more thinking, and ■ Stop cuts an answer short\n- `/export` saves this chat, `/clear` starts a new one\n- Use 🔊 to hear an answer and ↻ to redo it';
+const HELP='**What I can do**\n- Type a calculation like `12*(3+4)^2` and I answer instantly\n- Type `y = x^2 - 4` and I draw it instantly\n- `/solve x^2 - 5x + 6 = 0` finds the roots and plots them\n- `/graph sin(x)` draws a function\n- `/quiz fractions`, `/flash topic`, `/steps problem`, `/explain topic`, `/hint problem`, `/code task` and `/debug code` ask the AI\n- `/memory` shows what I remember about you\n- `/3d cylinder r=3 h=5` shows a 3D shape you can spin, and `/stats`, `/factor`, `/convert` are instant tools\n- `/notes` makes study notes from this chat and `/plan topic` makes a study plan\n- `/notebook` collects every question you ask, and `/lab a*x^2+b*x+c` opens a graph with sliders\n- `/periodic` opens the periodic table with every element explained (try `/periodic Fe`)\n- **Deeper** re-answers with more thinking, and **Stop** cuts an answer short\n- `/export` saves this chat, `/clear` starts a new one\n- Use **Listen** to hear an answer and **Redo** to ask again';
 /* ---------- memory: notes live on each chat, so deleting a chat deletes what was learned in it ---------- */
 const noMem=t=>t.replace(/\[\[mem\]\][\s\S]*?\[\[\/mem\]\]/g,'').replace(/\[\[mem\]\][\s\S]*$/,'').replace(/\[\[?m?e?m?\]?$/,'').trimEnd();
 const factsOf=t=>[...t.matchAll(/\[\[mem\]\]([\s\S]*?)\[\[\/mem\]\]/g)].map(m=>m[1].trim().replace(/\s+/g,' ').slice(0,160)).filter(Boolean);
@@ -726,11 +964,11 @@ function nbRender(){ const all=collect(),q=$('nbq').value.trim().toLowerCase(),c
   const C=$('nbc'); C.replaceChildren(); const mx=Math.max(1,...Object.values(counts));
   const chip=(name,n,on,fn,w)=>{ const d=document.createElement('div'); d.className='nbb'+(on?' on':''); const bar=document.createElement('i'); bar.style.width=w+'%'; const l=document.createElement('span'); l.textContent=name; const c=document.createElement('b'); c.textContent=n; d.append(bar,l,c); d.onclick=fn; C.appendChild(d); };
   chip('All',all.length,nbTopic==='All'&&!nbStar,()=>{ nbTopic='All'; nbStar=false; nbRender(); },100);
-  chip('★ Starred',all.filter(r=>r.star).length,nbStar,()=>{ nbStar=!nbStar; nbRender(); },0);
+  chip('Starred',all.filter(r=>r.star).length,nbStar,()=>{ nbStar=!nbStar; nbRender(); },0);
   Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).forEach(k=>chip(k,counts[k],nbTopic===k,()=>{ nbTopic=nbTopic===k?'All':k; nbRender(); },counts[k]/mx*100));
   const L=$('nbl'); L.replaceChildren(); const list=all.filter(r=>(nbTopic==='All'||r.topic===nbTopic)&&(!nbStar||r.star)&&(!q||r.q.toLowerCase().includes(q)));
   if(!list.length){ const e=document.createElement('div'); e.className='nbn'; e.textContent=all.length?'No questions match.':'Nothing here yet. Every question you ask will be collected in this notebook.'; L.appendChild(e); return; }
-  list.forEach(r=>{ const d=document.createElement('div'); d.className='nbi'; const st=document.createElement('button'); st.textContent=r.star?'★':'☆'; st.title='Star'; st.onclick=()=>{ const m=r.chat.msgs[r.i]; m.star=!m.star; saveChats(); nbRender(); };
+  list.forEach(r=>{ const d=document.createElement('div'); d.className='nbi'; const st=document.createElement('button'); st.innerHTML=r.star?ICo('star','f'):ICo('star'); st.title='Star'; st.onclick=()=>{ const m=r.chat.msgs[r.i]; m.star=!m.star; saveChats(); nbRender(); };
     const b=document.createElement('div'),qq=document.createElement('div'); qq.className='nbq'; qq.textContent=r.q; const mt=document.createElement('div'); mt.className='nbm';
     const tg=document.createElement('span'); tg.textContent=r.topic+' · '+(r.chat.title||'New chat')+' · '+fdate(r.t); mt.appendChild(tg);
     const mkb=(t,f)=>{ const x=document.createElement('button'); x.textContent=t; x.onclick=f; mt.appendChild(x); };
@@ -754,16 +992,16 @@ const getFn=f=>{ const e=cleanE(f.e); return e?compile(substP(e)):null; };
 function buildFx(){ const box=$('glf'); box.replaceChildren(); lab.fxIn=[];
   lab.fx.forEach((f,i)=>{ const r=document.createElement('div'); r.className='glx'; const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=f.on; cb.style.accentColor=COL[i%5]; cb.onchange=()=>{ f.on=cb.checked; labSave(); labDraw(); };
     const t=document.createElement('input'); t.type='text'; t.value=f.e; t.placeholder='y = …  try a*x^2 + b*x + c'; t.spellcheck=false; t.oninput=()=>{ f.e=t.value; syncParams(); labSave(); labDraw(); };
-    const x=document.createElement('button'); x.textContent='✕'; x.title='Remove'; x.onclick=()=>{ if(lab.fx.length>1){ lab.fx.splice(i,1); buildFx(); syncParams(); labSave(); labDraw(); } };
+    const x=document.createElement('button'); x.innerHTML=ICo('x'); x.title='Remove'; x.onclick=()=>{ if(lab.fx.length>1){ lab.fx.splice(i,1); buildFx(); syncParams(); labSave(); labDraw(); } };
     r.append(cb,t,x); box.appendChild(r); lab.fxIn.push(t); }); $('gla').hidden=lab.fx.length>=5; }
 function syncParams(){ const s=new Set(); lab.fx.forEach(f=>paramsOf(cleanE(f.e)).forEach(c=>s.add(c))); const ks=[...s].sort(); ks.forEach(c=>{ if(!(c in lab.P)) lab.P[c]=1; }); const key=ks.join(''); if(key===lab.keys) return; lab.keys=key;
   const box=$('glk'); box.replaceChildren(); lab.rows={};
   ks.forEach(c=>{ const r=document.createElement('div'); r.className='glk'; const l=document.createElement('b'); l.textContent=c;
     const rg=document.createElement('input'); rg.type='range'; rg.min=-10; rg.max=10; rg.step=.1; rg.value=lab.P[c]; const nu=document.createElement('input'); nu.type='number'; nu.step='any'; nu.value=lab.P[c];
-    const pl=document.createElement('button'); pl.textContent='▶'; pl.title='Animate';
+    const pl=document.createElement('button'); pl.innerHTML=ICo('play'); pl.title='Animate';
     rg.oninput=()=>{ lab.P[c]=+rg.value; nu.value=rg.value; labSave(); labDraw(); };
     nu.oninput=()=>{ const v=parseFloat(nu.value); if(isFinite(v)){ lab.P[c]=v; rg.value=v; labSave(); labDraw(); } };
-    pl.onclick=()=>{ if(lab.anim[c]!==undefined){ delete lab.anim[c]; pl.textContent='▶'; } else { lab.anim[c]=Math.asin(Math.max(-1,Math.min(1,lab.P[c]/5)))-performance.now()/1000*1.2; pl.textContent='❚❚'; if(!lab.raf) lab.raf=requestAnimationFrame(labTick); } };
+    pl.onclick=()=>{ if(lab.anim[c]!==undefined){ delete lab.anim[c]; pl.innerHTML=ICo('play'); } else { lab.anim[c]=Math.asin(Math.max(-1,Math.min(1,lab.P[c]/5)))-performance.now()/1000*1.2; pl.innerHTML=ICo('pause'); if(!lab.raf) lab.raf=requestAnimationFrame(labTick); } };
     r.append(l,rg,nu,pl); box.appendChild(r); lab.rows[c]={rg,nu}; });
   if(!ks.length){ const n=document.createElement('div'); n.className='glh'; n.textContent='Use letters like a, b, c in a function and sliders appear here.'; box.appendChild(n); } }
 function labTick(){ lab.raf=0; if(!$('nxlab').classList.contains('open')||!Object.keys(lab.anim).length) return; const t=performance.now()/1000;
@@ -872,10 +1110,10 @@ const plain=t=>t.replace(/```[\s\S]*?```/g,' ').replace(/\[\[(graph|svg|quiz|fil
 function regen(){ if(busy||history.length<2||history[history.length-1].role!=='assistant') return; history.pop(); const u=history.pop(); chat.lastElementChild.remove(); chat.lastElementChild.remove(); send(u.content); }
 function addTools(b,text){ chat.querySelectorAll('.nxm,.nxs').forEach(x=>x.remove());
   const t=document.createElement('div'); t.className='nxm';
-  const mkb=(l,f)=>{ const x=document.createElement('button'); x.textContent=l; x.onclick=()=>f(x); t.appendChild(x); };
+  const mkb=(l,f)=>{ const x=document.createElement('button'); x.innerHTML=l; x.onclick=()=>f(x); t.appendChild(x); };
   mkb('Copy',async x=>{ try{ await navigator.clipboard.writeText(text); x.textContent='Copied'; }catch(e){ x.textContent='Can’t copy'; } setTimeout(()=>{ x.textContent='Copy'; },1500); });
-  mkb('🔊',()=>{ const s=window.speechSynthesis; if(!s) return; if(s.speaking){ s.cancel(); return; } s.speak(new SpeechSynthesisUtterance(plain(text))); });
-  mkb('🧠 Deeper',()=>{ if(!isLight()) return lock('Deeper mode'); if(!busy){ deepNext=true; regen(); } }); mkb('↻ Redo',regen); b.appendChild(t);
+  mkb(IC('volume')+'Listen',()=>{ const s=window.speechSynthesis; if(!s) return; if(s.speaking){ s.cancel(); return; } s.speak(new SpeechSynthesisUtterance(plain(text))); });
+  mkb(IC('layers')+'Deeper',()=>{ if(!isLight()) return lock('Deeper mode'); if(!busy){ deepNext=true; regen(); } }); mkb(IC('redo')+'Redo',regen); b.appendChild(t);
   const sg=document.createElement('div'); sg.className='nxs';
   ['Explain it more simply','Give me a similar problem','Quiz me on this'].forEach(x=>{ const c=document.createElement('button'); c.className='chip'; c.textContent=x; c.onclick=()=>send(x); sg.appendChild(c); }); b.appendChild(sg); }
 $('clear').onclick=()=>newChat();
@@ -883,10 +1121,10 @@ $('clear').onclick=()=>newChat();
 
 /* ---------- feature gate (both models have every feature now) ---------- */
 const isLight=()=>true;   // both Neo-1.0 models have every feature
-function lock(f){ note.textContent='🔒 '+f+' is not available right now.'; mbtn.classList.add('on'); setTimeout(()=>{ mbtn.classList.remove('on'); note.textContent='Johnny made this AI just for fun.'; },4500); }
+function lock(f){ note.textContent=f+' is not available right now.'; mbtn.classList.add('on'); setTimeout(()=>{ mbtn.classList.remove('on'); note.textContent='Johnny made this AI just for fun.'; },4500); }
 { const _ol=openLab; openLab=function(t,e){ if(!isLight()){ lock(t==='gl'?'The Graph Lab':'The question notebook'); return; } return _ol.apply(this,arguments); };
   const GATED={'3d':'3D shapes',code:'Coding',debug:'Coding',memory:'Memory',flash:'Flashcards',steps:'Step-by-step mode',notes:'Study notes',plan:'Study plans'}, _cmd=cmd;
-  cmd=function(t){ const m=t.match(/^\/(\w+)/), k=m&&m[1].toLowerCase(); if(k&&GATED[k]&&!isLight()) return {local:'🔒 **'+GATED[k]+' is not available right now.**'}; return _cmd.apply(this,arguments); }; }
+  cmd=function(t){ const m=t.match(/^\/(\w+)/), k=m&&m[1].toLowerCase(); if(k&&GATED[k]&&!isLight()) return {local:'**'+GATED[k]+' is not available right now.**'}; return _cmd.apply(this,arguments); }; }
 /* ---------- drawing ---------- */
 const PD=['#4da3ff','#ff5c8a','#3ddc97','#ffb84d','#b388ff'],PL=['#2563eb','#e11d48','#059669','#d97706','#7c3aed'],G={bg:'#000000',fg:'#ffffff',dark:true};
 function mkFn(src){
@@ -1094,7 +1332,7 @@ function projectDoc(files,entry,ast){
   return prepDoc(h,ast); }
 const extOf=n=>((n.match(/\.(\w+)$/)||[])[1]||'txt').toLowerCase();
 const langOf=n=>{ const e=extOf(n); return e==='mjs'?'js':e==='htm'?'html':e; };
-const FIC={py:'🐍',js:'🟨',mjs:'🟨',ts:'🔷',html:'🌐',htm:'🌐',css:'🎨',java:'☕',json:'🧾',md:'📝',txt:'📄',sql:'🗄️',c:'⚙️',cpp:'⚙️',go:'🐹',rs:'🦀',php:'🐘',rb:'💎',svg:'🖼️'};
+const FICO={css:'brush',svg:'brush',md:'file',txt:'file',log:'file',rtf:'file',csv:'table',xlsx:'table',sql:'table'}, ficOf=e=>FICO[e]||'code';
 const entryOf=files=>{ const h=[...files.keys()].filter(k=>/\.html?$/i.test(k)); return h.find(k=>/^index\.html?$/i.test(k))||h[0]||null; };
 const canPreview=(files,n)=>{ const l=langOf(n); return l==='html'||l==='svg'||l==='md'||l==='js'||((l==='css')&&!!entryOf(files)); };
 
@@ -1117,27 +1355,29 @@ function buildPanel(){
   const head=E('div','pvh'), ttl=E('div','pvtitle'), acts=E('div','pva'), tabs=E('div','pvt'), body=E('div','pvb'), con=E('div','pvcon');
   const dot=E('span','pvic'), nm=E('b'), kd=E('small'), tx=E('div','pvtx'); tx.append(nm,kd); ttl.append(dot,tx);
   const seg=E('div','seg'), bP=E('button','','Preview'), bC=E('button','','Code'); seg.append(bP,bC);
-  const devs=E('div','seg'), bD=E('button','on','🖥'), bM=E('button','','📱'); bD.title='Desktop'; bM.title='Phone'; devs.append(bD,bM);
+  const devs=E('div','seg'), bD=E('button','on'), bM=E('button',''); bD.innerHTML=ICo('monitor'); bM.innerHTML=ICo('phone'); bD.title='Desktop'; bM.title='Phone'; bD.setAttribute('aria-label','Desktop'); bM.setAttribute('aria-label','Phone'); devs.append(bD,bM);
   const mkb=(t,f,ti)=>{ const b=E('button','btn still',t); if(ti) b.title=ti; b.onclick=()=>f(b); return b; };
-  const reload=mkb('↻',()=>draw(),'Reload'),
+  const reload=mkb('',()=>draw(),'Reload'),
         copy=mkb('Copy',async b=>{ try{ await navigator.clipboard.writeText(files.get(cur)); b.textContent='Copied'; }catch(e){ b.textContent='Can’t copy'; } setTimeout(()=>{ b.textContent='Copy'; },1400); }),
-        save=mkb('Download',b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([files.get(cur)],{type:'text/plain;charset=utf-8'})); a.download=cur; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); b.textContent='Saved ✓'; setTimeout(()=>{ b.textContent='Download'; },1500); }),
-        x=mkb('✕',()=>close(),'Close panel');
+        save=mkb('Download',b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([files.get(cur)],{type:'text/plain;charset=utf-8'})); a.download=cur; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); b.textContent='Saved'; setTimeout(()=>{ b.textContent='Download'; },1500); }),
+        x=mkb('',()=>close(),'Close panel');
+  reload.innerHTML=ICo('refresh'); reload.setAttribute('aria-label','Reload'); x.innerHTML=ICo('x'); x.setAttribute('aria-label','Close panel');
   acts.append(seg,devs,reload,copy,save,x); head.append(ttl,acts); el.append(grip,head,tabs,body,con); document.body.appendChild(el);
   grip.onpointerdown=e=>{ e.preventDefault(); grip.setPointerCapture(e.pointerId); el.classList.add('drag'); const mv=ev=>{ const w=Math.max(380,Math.min(innerWidth-340,innerWidth-ev.clientX)); document.documentElement.style.setProperty('--pvw',w+'px'); }; const up=()=>{ el.classList.remove('drag'); grip.removeEventListener('pointermove',mv); grip.removeEventListener('pointerup',up); }; grip.addEventListener('pointermove',mv); grip.addEventListener('pointerup',up); };
   addEventListener('message',e=>{ const f=body.querySelector('iframe'); if(f&&e.source===f.contentWindow&&e.data&&e.data.neoErr){ if(errs.length<20) errs.push(e.data.neoErr); drawCon(); } });
   addEventListener('keydown',e=>{ if(e.key==='Escape'&&el.classList.contains('open')&&!document.querySelector('dialog[open]')) close(); });
   function drawCon(){
     con.replaceChildren(); const all=[...syn,...errs]; if(!all.length) return;
-    const t=E('span','pvmsg',(syn.length?'⛔ ':'⚠ ')+all.length+' problem'+(all.length>1?'s':'')+': '+all.slice(0,3).join(' · '));
-    const fx=E('button','btn still','🛠 Fix with AI'); fx.onclick=()=>{ if(busy) return; send(fixPrompt(cur,all,files.size>1)); };
+    const t=E('span','pvmsg',all.length+' problem'+(all.length>1?'s':'')+': '+all.slice(0,3).join(' · '));
+    t.insertAdjacentHTML('afterbegin',IC('alert'));
+    const fx=E('button','btn still'); fx.innerHTML=IC('wrench')+'Fix with AI'; fx.onclick=()=>{ if(busy) return; send(fixPrompt(cur,all,files.size>1)); };
     con.append(t,fx); }
   function draw(){
     size=files.size; errs=[]; body.replaceChildren(); tabs.replaceChildren();
     const l=langOf(cur), code=files.get(cur)||'';
     syn=syntaxErrs(files); drawCon();
-    nm.textContent=cur; kd.textContent=({html:'Web page',css:'Stylesheet',js:'JavaScript',py:'Python',json:'JSON',md:'Markdown',txt:'Text',svg:'Image'}[l]||extOf(cur).toUpperCase())+' · '+code.split('\n').length+' lines'; dot.textContent=FIC[extOf(cur)]||'📄';
-    tabs.hidden=files.size<2; [...files.keys()].forEach(n=>{ const b=E('button',n===cur?'on':'',(FIC[extOf(n)]||'📄')+' '+n); b.onclick=()=>{ cur=n; if(mode==='preview'&&!canPreview(files,n)) mode='code'; draw(); }; tabs.appendChild(b); });
+    nm.textContent=cur; kd.textContent=({html:'Web page',css:'Stylesheet',js:'JavaScript',py:'Python',json:'JSON',md:'Markdown',txt:'Text',svg:'Image'}[l]||extOf(cur).toUpperCase())+' · '+code.split('\n').length+' lines'; dot.innerHTML=ICo(ficOf(extOf(cur)));
+    tabs.hidden=files.size<2; [...files.keys()].forEach(n=>{ const b=E('button',n===cur?'on':'',n); b.insertAdjacentHTML('afterbegin',IC(ficOf(extOf(n)))); b.onclick=()=>{ cur=n; if(mode==='preview'&&!canPreview(files,n)) mode='code'; draw(); }; tabs.appendChild(b); });
     const pv=canPreview(files,cur); if(!pv) mode='code';
     bP.classList.toggle('on',mode==='preview'); bC.classList.toggle('on',mode==='code'); bP.disabled=!pv;
     const live=mode==='preview'&&(l==='html'||l==='css'); devs.hidden=!live; reload.hidden=!live;
@@ -1159,25 +1399,25 @@ function openViewer(files,start,ast,mode0){ if(!PV) PV=buildPanel(); PV.show(fil
 
 function fileCard(name,body){
   name=name.replace(/[\\\/]/g,'-'); if(!/\.\w+$/.test(name)) name+='.txt';
-  const ext=extOf(name), lang=langOf(name), ast=mid==='asteroid', files=curFiles||new Map(); files.set(name,body); if(PV) PV.refresh(files);
+  const ext=extOf(name), lang=langOf(name), ast=mid==='asteroid'||mid==='asteroid2', files=curFiles||new Map(); files.set(name,body); if(PV) PV.refresh(files);
   const lines=body.split('\n').length, size=body.length<1024?body.length+' B':(body.length/1024).toFixed(1)+' KB';
   const kind={html:'Web page',css:'Stylesheet',js:'JavaScript',py:'Python',json:'JSON',md:'Markdown',txt:'Text',svg:'Image'}[lang]||ext.toUpperCase();
   const se=(lang==='js'||lang==='html')?syntaxErrs(new Map([[name,body]])):[];
   const box=document.createElement('div'); box.className='fcard fcx';
   const head=document.createElement('div'); head.className='fch';
   const hd=document.createElement('div'); hd.className='hd'; hd.tabIndex=0; hd.setAttribute('role','button'); hd.title='Open in the side panel';
-  const ic=document.createElement('span'); ic.className='ic'; ic.textContent=FIC[ext]||'📄';
-  const meta=document.createElement('div'); const nm=document.createElement('span'); nm.className='nm'; nm.textContent=name; const sm=document.createElement('small'); sm.textContent=kind+' · '+lines+' lines · '+size+(se.length?' · ⛔ syntax error':''); meta.append(nm,sm); hd.append(ic,meta);
+  const ic=document.createElement('span'); ic.className='ic'; ic.innerHTML=ICo(ficOf(ext));
+  const meta=document.createElement('div'); const nm=document.createElement('span'); nm.className='nm'; nm.textContent=name; const sm=document.createElement('small'); sm.textContent=kind+' · '+lines+' lines · '+size+(se.length?' · syntax error':''); meta.append(nm,sm); hd.append(ic,meta);
   const acts=document.createElement('div'); acts.className='acts'; head.append(hd,acts); box.appendChild(head);
   const open=m=>openViewer(files,name,ast,m); hd.onclick=()=>open(); hd.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
   const mkb=(t,f)=>{ const b=document.createElement('button'); b.className='btn still'; b.textContent=t; b.onclick=()=>f(b); acts.appendChild(b); return b; };
-  if(canPreview(files,name)) mkb(lang==='html'?'▶ Preview':'▶ Open',()=>open('preview')).classList.add('on'); mkb('Code',()=>open('code'));
-  if(se.length) mkb('🛠 Fix',()=>{ if(!busy) send(fixPrompt(name,se,false)); });
+  if(canPreview(files,name)){ const pb=mkb(lang==='html'?'Preview':'Open',()=>open('preview')); pb.classList.add('on'); pb.insertAdjacentHTML('afterbegin',IC('play')); } mkb('Code',()=>open('code'));
+  if(se.length) mkb('Fix',()=>{ if(!busy) send(fixPrompt(name,se,false)); }).insertAdjacentHTML('afterbegin',IC('wrench'));
   mkb('Copy',async b=>{ try{ await navigator.clipboard.writeText(body); b.textContent='Copied'; }catch(e){ b.textContent='Can’t copy'; } setTimeout(()=>{ b.textContent='Copy'; },1500); });
   const dl=mkb('Download',async()=>{ try{
     let fn=name,data=body;
     if(/\.xlsx$/i.test(name)){ if(window.XLSX) data=xlsx(body); else fn=name.replace(/\.xlsx$/i,'.csv'); }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'})); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); dl.textContent='Saved ✓';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'})); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); dl.innerHTML=IC('check')+'Saved';
   }catch(e){ dl.textContent=e&&e.code==='declined'?'Download':'Could not save'; } });
   // While an answer is being written, the first finished web page opens by itself in the side panel.
   if(busy&&lang==='html'&&!files._opened){ files._opened=1; setTimeout(()=>open('preview'),120); }
@@ -1202,8 +1442,8 @@ function quiz(body){
       const ex=document.createElement('div'); ex.className='qe';
       const btns=opts.map((o,oi)=>{ const b=document.createElement('button'); b.className='qo'; b.append(String.fromCharCode(65+oi)+'. '); inl(b,o.t);
         b.onclick=()=>{ btns.forEach((x,k)=>{ x.disabled=true; if(opts[k].ok) x.classList.add('ok'); }); if(o.ok) score++; else b.classList.add('bad');
-          ex.replaceChildren(); ex.append(o.ok?'✓ Correct! ':'✗ Not quite. '); inl(ex,q.e); ex.classList.add('show'); done++;
-          if(done===good.length){ fin.textContent='Score: '+score+' / '+good.length+(score===good.length?' 🎉 Perfect!':score*2>=good.length?' 👍 Nice work!':' Keep practicing!');
+          ex.replaceChildren(); ex.insertAdjacentHTML('beforeend',o.ok?IC('check')+'Correct! ':IC('x')+'Not quite. '); inl(ex,q.e); ex.classList.add('show'); done++;
+          if(done===good.length){ fin.textContent='Score: '+score+' / '+good.length+(score===good.length?' · Perfect!':score*2>=good.length?' · Nice work!':' · Keep practicing!'); fin.insertAdjacentHTML('afterbegin',IC(score===good.length?'trophy':score*2>=good.length?'thumb':'redo'));
             const rb=document.createElement('button'); rb.className='btn'; rb.textContent='Try again'; rb.onclick=build; fin.appendChild(rb); fin.classList.add('show'); } };
         card.appendChild(b); return b; });
       card.appendChild(ex); box.appendChild(card); });
@@ -1249,7 +1489,7 @@ function sheetBox(body,title){
   for(let i=1;i<parts.length;i+=2) sheets.push([parts[i].trim(),parts[i+1]]);
   const data=sheets.map(([n,t])=>({n,rows:csv(t.trim()).slice(0,200).map(fixRow).map(r=>r.slice(0,26).map(x=>x.trim()))}));
   const box=document.createElement('div'); box.className='xl';
-  const bar=document.createElement('div'); bar.className='xlb'; const tt=document.createElement('span'); tt.textContent='▦ '+(title||'Spreadsheet'); bar.appendChild(tt);
+  const bar=document.createElement('div'); bar.className='xlb'; const tt=document.createElement('span'); tt.innerHTML=IC('table'); tt.append(title||'Spreadsheet'); bar.appendChild(tt);
   const cp=document.createElement('button'); cp.className='btn'; cp.textContent='Copy'; bar.appendChild(cp); box.appendChild(bar);
   const wrap=document.createElement('div'); wrap.className='xlw'; box.appendChild(wrap);
   let tsv='',tabs=null;
@@ -1320,7 +1560,7 @@ function steps(body){
   if(items.length<2) throw 0;
   const box=document.createElement('div'); box.className='stp';
   const h=document.createElement('div'); h.className='h h2'; h.textContent=title||'Step by step'; box.appendChild(h);
-  const els=items.map((it,i)=>{ const d=document.createElement('div'); d.className='si'+(it.r?' res':''); const n=document.createElement('span'); n.className='sn'; n.textContent=it.r?'✓':String(i+1);
+  const els=items.map((it,i)=>{ const d=document.createElement('div'); d.className='si'+(it.r?' res':''); const n=document.createElement('span'); n.className='sn'; (it.r?(n.innerHTML=ICo('check')):(n.textContent=String(i+1)));
     const t=document.createElement('div'); t.className='stx'; inl(t,it.t); d.append(n,t); box.appendChild(d); return d; });
   const row=document.createElement('div'); row.className='row2'; const cnt=document.createElement('span'); cnt.className='cnt';
   const next=mkBtn('Next step'),all=mkBtn('Show all'),rs=mkBtn('Restart'); let k=1;
@@ -1448,17 +1688,17 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   const dlg=(id,html)=>{const d=E('dialog','nxd');d.id=id;d.innerHTML=html;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.close()});return d};
   /* ---- header buttons ---- */
   const ex=$('exp');
-  const bc=E('button','btn still','🧮');bc.id='nxc';bc.title='Calculator and formulas';ex.before(bc);
-  const bs=E('button','btn still','🔥 0');bs.id='nxst';bs.title='Your study streak';ex.before(bs);
-  const bk=E('button','btn still','⌘K');bk.id='nxk';ex.before(bk);
-  const more=E('button','btn','⋯');more.id='nxmore';more.title='Menu';$('clear').before(more);const mm=E('div');mm.id='nxmenu';document.body.appendChild(mm);
+  const bc=E('button','btn still');bc.innerHTML=ICo('calc');bc.id='nxc';bc.title='Calculator and formulas';ex.before(bc);
+  const bs=E('button','btn still','0');bs.id='nxst';bs.title='Your study streak';ex.before(bs);
+  const bk=E('button','btn still');bk.innerHTML=IC('command')+'K';bk.id='nxk';ex.before(bk);
+  const more=E('button','btn');more.innerHTML=ICo('dots');more.setAttribute('aria-label','Menu');more.id='nxmore';more.title='Menu';$('clear').before(more);const mm=E('div');mm.id='nxmenu';document.body.appendChild(mm);
   /* ---- streak ---- */
   const SK='neoxai-stats',day=d=>(d||new Date()).toLocaleDateString('en-CA');
   const ld=()=>{try{return JSON.parse(localStorage.getItem(SK))||{days:{},total:0}}catch(e){return{days:{},total:0}}};
   function streak(S){let n=0,d=new Date();if(!S.days[day(d)])d.setDate(d.getDate()-1);while(S.days[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
-  const paint=()=>{const S=ld();bs.textContent='🔥 '+streak(S)};paint();
+  const paint=()=>{const S=ld();bs.innerHTML=IC('flame')+streak(S)};paint();
   const _s=send;send=async function(t){const typed=typeof t==='string'?t:inp.value;if(!busy&&typed&&typed.trim()&&arguments[1]!==true){const S=ld();S.days[day()]=(S.days[day()]||0)+1;S.total++;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}paint()}return _s.apply(this,arguments)};
-  const statsMsg=()=>{const S=ld();return '🔥 '+streak(S)+'-day streak · '+(S.days[day()]||0)+' questions today · '+S.total+' in total'};
+  const statsMsg=()=>{const S=ld();return streak(S)+'-day streak · '+(S.days[day()]||0)+' questions today · '+S.total+' in total'};
   /* ---- calculator + formulas ---- */
   const FM=[['Algebra','Quadratic formula','x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}'],['Algebra','Difference of squares','a^2-b^2=(a-b)(a+b)'],['Algebra','Slope of a line','m=\\frac{y_2-y_1}{x_2-x_1}'],['Geometry','Pythagorean theorem','a^2+b^2=c^2'],['Geometry','Circle area','A=\\pi r^2'],['Geometry','Circumference','C=2\\pi r'],['Geometry','Cylinder volume','V=\\pi r^2 h'],['Geometry','Sphere volume','V=\\tfrac43\\pi r^3'],['Geometry','Triangle area','A=\\tfrac12 bh'],['Trig','Pythagorean identity','\\sin^2\\theta+\\cos^2\\theta=1'],['Trig','Law of cosines','c^2=a^2+b^2-2ab\\cos C'],['Calculus','Power rule','\\tfrac{d}{dx}x^n=nx^{n-1}'],['Calculus','Product rule',"(uv)'=u'v+uv'"],['Calculus','Power rule for integrals','\\int x^n\\,dx=\\tfrac{x^{n+1}}{n+1}+C'],['Statistics','Mean','\\bar{x}=\\tfrac{\\sum x_i}{n}'],['Statistics','Standard deviation','\\sigma=\\sqrt{\\tfrac{\\sum(x_i-\\mu)^2}{N}}'],['Finance','Compound interest','A=P\\left(1+\\tfrac rn\\right)^{nt}'],['Logs','Product rule for logs','\\log_b(xy)=\\log_b x+\\log_b y'],
 ["Algebra","Vertex form of a parabola","y=a(x-h)^2+k"],
@@ -1598,7 +1838,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
 ["Finance","Rule of 72","t\\approx\\tfrac{72}{r\\%}"],
 ["Everyday","Distance, speed, time","d=vt"],
 ["Everyday","Average speed","\\bar v=\\tfrac{\\text{total distance}}{\\text{total time}}"]];
-  const cd=dlg('nxcalc','<div class="ctabs"><button class="btn still on" data-k="c">🧮 Calculator</button><button class="btn still" data-k="f">📐 Formulas</button><span style="flex:1"></span><button class="btn still" data-k="x">✕</button></div><div id="cv"><div id="chist"></div><div id="cdisp">0</div><div class="kp" id="kp"></div><div class="ctabs" style="margin-top:10px"><button class="btn still" id="cask">Ask AI how</button></div></div><div id="fv" hidden><input class="nxi2" id="fq" placeholder="Search formulas…"><div class="nxs" id="fcat"></div><div id="fl"></div></div>');
+  const cd=dlg('nxcalc','<div class="ctabs"><button class="btn still on" data-k="c">'+IC('calc')+'Calculator</button><button class="btn still" data-k="f">'+IC('ruler')+'Formulas</button><span style="flex:1"></span><button class="btn still" data-k="x" aria-label="Close">'+ICo('x')+'</button></div><div id="cv"><div id="chist"></div><div id="cdisp">0</div><div class="kp" id="kp"></div><div class="ctabs" style="margin-top:10px"><button class="btn still" id="cask">Ask AI how</button></div></div><div id="fv" hidden><input class="nxi2" id="fq" placeholder="Search formulas…"><div class="nxs" id="fcat"></div><div id="fl"></div></div>');
   const disp=cd.querySelector('#cdisp'),hist=cd.querySelector('#chist');let ex1='',ans='';
   const sh=()=>{disp.textContent=ex1||'0'};
   function calc(){if(!ex1)return;let s=ex1.replace(/√\(/g,'sqrt(').replace(/ans/g,'('+(ans||0)+')');const f=mkFn(s);let v=NaN;try{v=f?f(0):NaN}catch(e){}
@@ -1616,19 +1856,19 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   const openCalc=tab=>{cd.showModal();if(tab==='f')cd.querySelector('[data-k=f]').click();else cd.querySelector('[data-k=c]').click()};
   bc.onclick=()=>openCalc('c');
   /* ---- + menu: upload files, math signs, tools ---- */
-  const bar=document.querySelector('.bar'),plus=E('button','att','＋');plus.type='button';plus.title='Add files, math signs and tools';plus.id='nxplus';
+  const bar=document.querySelector('.bar'),plus=E('button','att');plus.innerHTML=ICo('plus');plus.type='button';plus.title='Add files, math signs and tools';plus.id='nxplus';
   const pm=E('div');pm.id='plusmenu';
   const fin=E('input');fin.type='file';fin.multiple=true;fin.hidden=true;fin.accept='.txt,.md,.csv,.json,.js,.ts,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.html,.css,.sql,.xml,.yml,.yaml,.log,.tex';document.body.appendChild(fin);
   const symp=E('div');symp.id='sympop';
   '² ³ √ π ∫ ∑ ∞ ≤ ≥ ≠ ≈ ± × ÷ ° θ Δ α β λ μ σ ∈ → ⇒'.split(' ').forEach(c=>{const b=E('button','',c);b.type='button';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const s=inp.selectionStart,e=inp.selectionEnd;inp.value=inp.value.slice(0,s)+c+inp.value.slice(e);inp.selectionStart=inp.selectionEnd=s+c.length;inp.focus();inp.dispatchEvent(new Event('input'))};symp.appendChild(b)});
-  const item=(ic,tx,fn)=>{const b=E('button','pmi');b.type='button';b.append(E('span','',ic),E('span','',tx));b.onclick=e=>{e.stopPropagation();fn()};pm.appendChild(b)};
+  const item=(ic,tx,fn)=>{const b=E('button','pmi');b.type='button';b.append(nxIcon(ic),E('span','',tx));b.onclick=e=>{e.stopPropagation();fn()};pm.appendChild(b)};
   const closePm=()=>{pm.classList.remove('open');symp.classList.remove('open')};
-  item('📷','Upload a photo',()=>{closePm();if(typeof imgCaps!=='undefined'&&imgCaps)$('pick').click();else{note.textContent='Photos are not set up on this site.';setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},3500)}});
-  item('📄','Upload a file',()=>{closePm();fin.click()});
-  item('∑','Math signs',()=>{symp.classList.toggle('open')});
-  item('🧮','Calculator',()=>{closePm();openCalc('c')});
-  item('📐','Formula sheet',()=>{closePm();openCalc('f')});
-  item('⚗️','Periodic table',()=>{closePm();window.nxOpenPeriodic()});
+  item('camera','Upload a photo',()=>{closePm();if(typeof imgCaps!=='undefined'&&imgCaps)$('pick').click();else{note.textContent='Photos are not set up on this site.';setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},3500)}});
+  item('file','Upload a file',()=>{closePm();fin.click()});
+  item('sigma','Math signs',()=>{symp.classList.toggle('open')});
+  item('calc','Calculator',()=>{closePm();openCalc('c')});
+  item('ruler','Formula sheet',()=>{closePm();openCalc('f')});
+  item('atom','Periodic table',()=>{closePm();window.nxOpenPeriodic()});
   fin.onchange=async()=>{for(const f of [...fin.files]){if(f.size>400000){note.textContent=f.name+' is too big (max 400 KB).';continue}let t=await f.text();const cut=t.length>7000;if(cut)t=t.slice(0,7000);inp.value+=(inp.value&&!inp.value.endsWith('\n')?'\n':'')+'File: '+f.name+'\n```\n'+t+(cut?'\n… (file shortened)':'')+'\n```\n'}fin.value='';inp.focus();inp.dispatchEvent(new Event('input'))};
   bar.insertBefore(plus,bar.firstChild);bar.appendChild(pm);bar.appendChild(symp);
   plus.onclick=e=>{e.stopPropagation();const o=!pm.classList.contains('open');closePm();pm.classList.toggle('open',o)};
@@ -1644,8 +1884,8 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   pq.oninput=()=>{pi=0;pRender()};
   pq.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();pi=Math.min(items.length-1,pi+1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='ArrowUp'){e.preventDefault();pi=Math.max(0,pi-1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();run(pi)}};
   const openPal=()=>{pq.value='';pi=0;pRender();pd.showModal();pq.focus()};
-  const MM=[['🏠 Home',()=>location.href='https://home.neoxai.website'],['💳 Pricing',()=>location.href='https://pricing.neoxai.website'],['🎨 Themes',()=>tdlg.showModal()],['📒 Question notebook',()=>openLab('nb')],['📈 Graph Lab',()=>openLab('gl')],['🧮 Calculator and formulas',()=>openCalc('c')],['⚗️ Periodic table',()=>window.nxOpenPeriodic()],['⬇ Export this chat',()=>$('exp').click()],['🎯 Focus mode',()=>document.body.classList.toggle('nxfocus')],['⌘ Command palette',()=>openPal()],['🔥 Study streak',()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4500)}]];
-  MM.forEach(m=>{const b=E('button','pmi',m[0]);b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
+  const MM=[['home','Home',()=>location.href='https://home.neoxai.website'],['card','Pricing',()=>location.href='https://pricing.neoxai.website'],['brush','Themes',()=>tdlg.showModal()],['book','Question notebook',()=>openLab('nb')],['graph','Graph Lab',()=>openLab('gl')],['calc','Calculator and formulas',()=>openCalc('c')],['atom','Periodic table',()=>window.nxOpenPeriodic()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['command','Command palette',()=>openPal()],['flame','Study streak',()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4500)}]];
+  MM.forEach(m=>{const b=E('button','pmi');b.append(nxIcon(m[0]),E('span','',m[1]));m=[m[1],m[2]];b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
   more.onclick=e=>{e.stopPropagation();mm.classList.toggle('open')};document.addEventListener('click',e=>{if(!mm.contains(e.target))mm.classList.remove('open')});
   bk.onclick=openPal;bs.onclick=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4000)};
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pd.open?pd.close():openPal()}});
@@ -1812,7 +2052,7 @@ const D=EL.map((r,i)=>{const z=i+1,p=pos(z),row=p[0],col=p[1];
   const block=f?'f':(z===2||group<=2)?'s':group>=13?'p':'d';
   return {z,sym:r[0],name:r[1],mass:r[2],disc:r[3],text:r[4],row,col,cat:CAT[z],state:stateOf(z),group,period,block,cfg:cfg(z)+(z>=104?' (predicted)':'')};});
 const d=E('dialog','nxd nxp');d.id='nxpt';
-d.innerHTML='<div class="ph"><h3>Periodic table</h3><input class="nxi2" id="ptq" placeholder="Find an element…" autocomplete="off" aria-label="Find an element"><button class="btn still" id="ptx" autofocus aria-label="Close">✕</button></div><div class="pt-detail" id="ptd"></div><div class="nxs pt-leg" id="ptl"></div><div class="pt-scroll"><div class="pt-grid" id="ptg"></div></div><p class="pt-tip">Click an element to read about it. Use ← and → to move through the table, and click a color to filter by family.</p>';
+d.innerHTML='<div class="ph"><h3>Periodic table</h3><input class="nxi2" id="ptq" placeholder="Find an element…" autocomplete="off" aria-label="Find an element"><button class="btn still" id="ptx" autofocus aria-label="Close">'+ICo('x')+'</button></div><div class="pt-detail" id="ptd"></div><div class="nxs pt-leg" id="ptl"></div><div class="pt-scroll"><div class="pt-grid" id="ptg"></div></div><p class="pt-tip">Click an element to read about it. Use ← and → to move through the table, and click a color to filter by family.</p>';
 document.body.appendChild(d);
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
 const q=d.querySelector('#ptq'),det=d.querySelector('#ptd'),leg=d.querySelector('#ptl'),grid=d.querySelector('#ptg');
@@ -1832,7 +2072,7 @@ function show(i){sel=((i%118)+118)%118;const e=D[sel],col=CATS[e.cat][1];
   det.innerHTML='<div class="pt-tile" style="--c:'+col+'"><small>'+e.z+'</small><b>'+e.sym+'</b><span>'+e.name+'</span><small>'+massText(e.mass).split(' ')[0]+'</small></div>'+
    '<div class="pt-info"><h4>'+e.name+'</h4><p>'+e.text+'</p><div class="pt-props">'+
    prop('Category',CATS[e.cat][0])+prop('Atomic number',e.z)+prop('Atomic mass',massText(e.mass))+prop('Group',e.group||'f-block series')+prop('Period',e.period)+prop('Block',e.block)+prop('State at room temperature',e.state)+prop('Electron configuration',e.cfg,1)+prop('Discovered',e.disc,1)+
-   '</div><div class="ctabs"><button class="btn still" data-a="p">← Previous</button><button class="btn still" data-a="n">Next →</button><button class="btn still" data-a="ask">Ask AI about '+e.name+'</button><button class="btn still" data-a="quiz">Quiz me</button></div></div>';
+   '</div><div class="ctabs"><button class="btn still" data-a="p">'+IC('left')+'Previous</button><button class="btn still" data-a="n">Next'+IC('right','r')+'</button><button class="btn still" data-a="ask">Ask AI about '+e.name+'</button><button class="btn still" data-a="quiz">Quiz me</button></div></div>';
   det.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='p')show(sel-1);else if(a==='n')show(sel+1);
     else{d.close();send(a==='ask'?'Explain the element '+e.name+' ('+e.sym+', atomic number '+e.z+') in detail: its atoms, properties, where it is found, what it is used for, and one surprising fact.':'Give me a 5-question quiz about the periodic table and chemical elements.');}});
@@ -1852,6 +2092,557 @@ window.nxOpenPeriodic=function(s){
   q.value='';catF='';leg.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));filter();
   if(!d.open)d.showModal();
 };
+})();
+</script>
+<script>
+/* =====================================================================
+   NeoXAI 2.0: smarter page.
+   - accent colors follow the chosen theme
+   - a friendlier start screen with a shuffle button
+   - live answers while you type (math, equations, graphs)
+   - follow-up ideas that match the answer, plus a reading-time note
+   - highlighted Answer and Check lines
+   - jump-to-latest button, saved drafts, "/" shortcut
+   ===================================================================== */
+(function(){
+  const E=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  const store={ get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} } };
+
+  /* ---- theme name on <html> so each theme gets its own accent ---- */
+  const _apply=applyTheme;
+  applyTheme=function(){ const r=_apply.apply(this,arguments); document.documentElement.dataset.theme=th.theme; return r; };
+  document.documentElement.dataset.theme=th.theme;
+
+  /* ---- start screen ---- */
+  const IDEAS=[
+    ['graph','Graph','Show me how y = x^2 - 4 looks'],
+    ['ruler','Geometry','Explain the Pythagorean theorem with a drawing'],
+    ['check','Quiz','Give me a 5-question fractions quiz'],
+    ['table','Spreadsheet','Make an Excel sheet to practice multiplication'],
+    ['bolt','Instant','/solve x^2 - 5x + 6 = 0'],
+    ['code','Code','Write a Python program that checks if a number is prime'],
+    ['cube','3D','Show me a 3D cylinder and its volume'],
+    ['list','Step by step','Walk me through solving 2x + 7 = 19 step by step'],
+    ['cards','Flashcards','Make flashcards for the unit circle'],
+    ['dice','Probability','What is the chance of rolling two sixes? Draw it'],
+    ['percent','Chart','Chart how $1000 grows at 5% interest over 10 years'],
+    ['bulb','Explain','Explain derivatives like I am 12'],
+    ['hash','Instant','/factor 360'],
+    ['swap','Convert','/convert 5 km to miles'],
+    ['target','Practice','Give me 3 percentage problems, then check my answers'],
+    ['atom','Science','/periodic carbon']];
+  const hero=heroNode, chipBox=hero.querySelector('.chips');
+  const nameOf=()=>{ const facts=[].concat(...chats.map(c=>c.mem||[]),(cur&&cur.mem)||[]);
+    for(const f of facts){ const m=String(f).match(/\b(?:name is|called|goes by)\s+([A-Z][\w'-]{1,20})/i); if(m) return m[1][0].toUpperCase()+m[1].slice(1); } return ''; };
+  const greet=E('p','nx-greet'); hero.prepend(greet);
+  function setGreet(){ const h=new Date().getHours(), n=(window.nxUser&&window.nxUser.first)||nameOf();
+    greet.textContent=(h<5?'Up late':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(n?', '+n:''); }
+  window.nxSetGreet=setGreet;
+  // idea cards; "Other ideas" deals a fresh set of 6
+  function deal(){ const pool=IDEAS.slice(); for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    chipBox.replaceChildren(); pool.slice(0,6).forEach(([ic,cat,q],i)=>{ const b=E('button','chip'); b.style.setProperty('--i',i);
+      const icon=E('span','ci-ic'); icon.innerHTML=ICo(ic); const body=E('span'); body.append(E('small',null,cat),document.createTextNode(q)); b.append(icon,body);
+      b.onclick=()=>send(q); chipBox.appendChild(b); }); }
+  const shuf=E('button','nx-shuffle'); shuf.innerHTML=IC('redo')+'Other ideas'; shuf.onclick=deal; chipBox.after(shuf);
+  setGreet(); deal();
+  const _new=newChat; newChat=function(){ const r=_new.apply(this,arguments); setGreet(); deal(); return r; };
+
+  /* ---- highlight Answer / Check lines ---- */
+  const _render=render;
+  render=function(el,text){ const r=_render.apply(this,arguments);
+    el.querySelectorAll(':scope > .p').forEach(p=>{ const t=p.textContent.trim();
+      if(/^Answer\s*:/i.test(t)) p.classList.add('nx-answer'); else if(/^Check\s*:/i.test(t)) p.classList.add('nx-check'); });
+    return r; };
+
+  /* ---- smart follow-ups that match the answer ---- */
+  const _tools=addTools;
+  addTools=function(b,text){ const r=_tools.apply(this,arguments); text=String(text||'');
+    const sg=b.querySelector('.nxs'), bar=b.querySelector('.nxm'); if(!sg) return r;
+    const gm=text.match(/\[\[graph\]\]\s*\n\s*([^\n]+)/);
+    let ideas;
+    if(/\[\[quiz/.test(text)) ideas=['Give me 5 harder questions','Explain the tricky ones','Make flashcards from this'];
+    else if(/\[\[flash/.test(text)) ideas=['Quiz me on these','Make 5 more cards','Explain the hardest card'];
+    else if(/\[\[sheet/.test(text)) ideas=['Add a chart of this data','Add a totals row','Explain the formulas'];
+    else if(/\[\[3d/.test(text)) ideas=['What is its surface area?','Show the net of this shape','Show me a different shape'];
+    else if(/```|\[\[file:/.test(text)) ideas=['Explain it line by line','Add comments to the code','Make it faster or shorter'];
+    else if(gm) ideas=['Where does it cross the x-axis?','Find the turning points','Compare it with another graph'];
+    else if(/Answer\s*:/i.test(text)) ideas=['Explain it more simply','Give me a similar problem','Why does this method work?'];
+    else ideas=['Explain it more simply','Give me an example','Quiz me on this'];
+    sg.replaceChildren(); ideas.forEach(x=>{ const c=E('button','chip',x); c.onclick=()=>send(x); sg.appendChild(c); });
+    if(gm&&typeof openLab==='function'){ const c=E('button','chip'); c.innerHTML=IC('graph')+'Open in Graph Lab'; c.onclick=()=>openLab('gl',gm[1].trim()); sg.appendChild(c); }
+    if(bar){ const words=(typeof plain==='function'?plain(text):text).split(/\s+/).filter(Boolean).length;
+      if(words>140) bar.appendChild(E('span','nx-meta','~'+Math.max(1,Math.round(words/200))+' min read')); }
+    return r; };
+  // the last answer of an already-open chat gets the new follow-ups too
+  { const lb=[...chat.querySelectorAll('.msg.bot')].pop(); if(lb&&lb._t) addTools(lb,lb._t); }
+
+  /* ---- live answers while typing ---- */
+  const foot=document.querySelector('footer'), barEl=foot.querySelector('.bar');
+  const live=E('div'); live.id='nxlive'; barEl.before(live);
+  const hideLive=()=>live.classList.remove('open');
+  function showLive(kind,val,btns){ live.replaceChildren(E('span','lv-k',kind)); const v=E('span','lv-v'); v.append(val); live.appendChild(v);
+    btns.forEach(([t,f])=>{ const b=E('button',null,t); b.onpointerdown=e=>{ e.preventDefault(); f(); }; live.appendChild(b); }); live.classList.add('open'); }
+  function preview(){ const v=inp.value.trim().replace(/[?\s]+$/,'');
+    // pasted code: offer quick coding actions
+    const lines=inp.value.split('\n').filter(l=>l.trim()).length;
+    if(lines>=3&&/[{};]|^\s*(def|class|import|from|function|const|let|var|public|#include|using|package|fn|func)\b|=>|console\.|print\(|System\.out/m.test(inp.value)&&!/^(explain|find|fix|add|optimi|review|make|write|convert|refactor|why)/i.test(v)){
+      const code=inp.value.replace(/\s+$/,''), go=p=>{ inp.value=p+'\n```\n'+code+'\n```'; hideLive(); send(); };
+      return showLive('Code',lines+' lines',[['Explain',()=>go('Explain this code step by step:')],['Find bugs',()=>go('Find the bugs in this code, explain the root cause and give the fixed version:')],['Improve',()=>go('Review and improve this code (readability, edge cases, performance, security), then give the improved version:')],['Add tests',()=>go('Write tests for this code and show the expected output:')]]); }
+    if(!v||v[0]==='/'||v.length>120||(typeof pend!=='undefined'&&pend.length)) return hideLive();
+    // 1) y = f(x): offer a graph
+    if(/^(y|f\(x\))\s*=.*x/i.test(v)&&mkFn(v)){ return showLive('Graph',v,[['Open in Graph Lab',()=>openLab('gl',v)],['Graph it',()=>send(v)]]); }
+    // 2) an equation in x: offer to solve it instantly
+    const p=v.split('=');
+    if(p.length===2&&p[1].trim()&&/x/.test(v)&&!/[a-wyz]/i.test(v.replace(/\b(sqrt|sin|cos|tan|asin|acos|atan|log|ln|abs|exp|floor|ceil|pi)\b/gi,''))&&mkFn('('+p[0]+')-('+p[1]+')')){
+      return showLive('Equation',v,[['Solve instantly',()=>send('/solve '+v)],['Explain the steps',()=>send('Solve step by step: '+v)]]); }
+    // 3) plain arithmetic: show the result before sending
+    const r=calcReply(v.replace(/=\s*$/,'')), m=r&&r.match(/\*\*(.+?)\*\*/);
+    if(m){ const val=E('span'); val.append('= '); val.appendChild(E('b',null,m[1]));
+      return showLive('Result',val,[['Copy',()=>{ navigator.clipboard&&navigator.clipboard.writeText(m[1]); }],['Use it',()=>{ inp.value=m[1]; inp.dispatchEvent(new Event('input')); }]]); }
+    hideLive(); }
+  inp.addEventListener('input',preview);
+  inp.addEventListener('blur',()=>setTimeout(hideLive,150));
+  inp.addEventListener('focus',preview);
+
+  /* ---- drafts survive a refresh ---- */
+  const DK='neoxai-draft';
+  if(!inp.value&&store.get(DK)){ inp.value=store.get(DK); inp.dispatchEvent(new Event('input')); }
+  inp.addEventListener('input',()=>store.set(DK,inp.value.trim()?inp.value:null));
+  const _send=send;
+  send=function(){ const r=_send.apply(this,arguments); store.set(DK,inp.value.trim()?inp.value:null); if(!inp.value) hideLive(); return r; };
+
+  /* ---- rotating example in the empty input ---- */
+  const TIPS=['Ask a math question…','Type /help for commands','Try: 2^10 + 5','Try: x^2 - 5x + 6 = 0','Try: y = sin(x)','Try: /quiz fractions','Try: explain fractions with pizza','Press / anywhere to see commands'];
+  const tip=i=>i===0?((MODELS.find(m=>m.id===mid)||{}).ph||TIPS[0]):TIPS[i];   // the first tip is the chosen model's own hint
+  inp.placeholder=tip(0); let ti=0; setInterval(()=>{ if(document.activeElement===inp||inp.value) return; ti=(ti+1)%TIPS.length; inp.placeholder=tip(ti); },4000);
+
+  /* ---- jump to latest + header shadow ---- */
+  const down=E('button'); down.innerHTML=ICo('down'); down.id='nxdown'; down.title='Jump to the latest message'; down.setAttribute('aria-label','Jump to the latest message'); foot.appendChild(down);
+  down.onclick=()=>chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});
+  const head=document.querySelector('header');
+  const onScroll=()=>{ down.classList.toggle('show',chat.scrollHeight-chat.scrollTop-chat.clientHeight>320); head.classList.toggle('nx-scrolled',chat.scrollTop>8); };
+  chat.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  /* ---- new instant tools (run on your device, no AI needed) ---- */
+  const gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b) [a,b]=[b,a%b]; return a; };
+  const R=(n,d=1)=>{ if(!d) throw 0; if(d<0){ n=-n; d=-d; } const g=gcd(n,d)||1; n/=g; d/=g; if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)) throw 0; return [n,d]; };
+  const fs=([n,d])=>d===1?String(n):n+'/'+d;
+  const mixed=([n,d])=>d>1&&Math.abs(n)>d?(n<0?'-':'')+Math.floor(Math.abs(n)/d)+' '+(Math.abs(n)%d)+'/'+d:'';
+  function fracCalc(src){ const t=src.replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').match(/\d+\.?\d*|[-+*\/()^]/g); if(!t) throw 0; let i=0;
+    const num=k=>{ if(!k.includes('.')) return R(+k); const p=k.split('.')[1].length; return R(Math.round(+k*10**p),10**p); };
+    const add=()=>{ let a=mul(); while(t[i]==='+'||t[i]==='-'){ const o=t[i++],b=mul(); a=o==='+'?R(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):R(a[0]*b[1]-b[0]*a[1],a[1]*b[1]); } return a; };
+    const mul=()=>{ let a=un(); while(t[i]==='*'||t[i]==='/'){ const o=t[i++],b=un(); a=o==='*'?R(a[0]*b[0],a[1]*b[1]):R(a[0]*b[1],a[1]*b[0]); } return a; };
+    const un=()=>{ if(t[i]==='-'){ i++; const a=un(); return [-a[0],a[1]]; } return pw(); };
+    const pw=()=>{ let a=pr(); if(t[i]==='^'){ i++; const e=un(); if(e[1]!==1||Math.abs(e[0])>30) throw 0; let r=[1,1]; for(let k=0;k<Math.abs(e[0]);k++) r=R(r[0]*a[0],r[1]*a[1]); a=e[0]<0?R(r[1],r[0]):r; } return a; };
+    const pr=()=>{ const k=t[i++]; if(k==='('){ const a=add(); if(t[i++]!==')') throw 0; return a; } if(k&&/\d/.test(k)) return num(k); throw 0; };
+    const v=add(); if(i<t.length) throw 0; return v; }
+  const isPrime=n=>{ if(n<2) return false; if(n%2===0) return n===2; for(let k=3;k*k<=n;k+=2) if(n%k===0) return false; return true; };
+  const timerBox=E('div'); timerBox.id='nxtimer'; document.body.appendChild(timerBox); let tmr=0;
+  function startTimer(min){ clearInterval(tmr); const end=Date.now()+min*60000;
+    const stop=E('button'); stop.innerHTML=ICo('x'); stop.title='Stop the timer'; stop.onclick=()=>{ clearInterval(tmr); timerBox.classList.remove('on'); };
+    const lab=E('span'); timerBox.replaceChildren(); timerBox.insertAdjacentHTML('beforeend',IC('target')); timerBox.append(lab,stop); timerBox.classList.add('on');
+    const tick=()=>{ const s=Math.max(0,Math.round((end-Date.now())/1000)); lab.textContent='Focus · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+      if(!s){ clearInterval(tmr); lab.textContent='Time is up. Take a short break!'; try{ const a=new AudioContext(),o=a.createOscillator(),g=a.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.2,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+1.2); }catch(e){} setTimeout(()=>timerBox.classList.remove('on'),8000); } };
+    tick(); tmr=setInterval(tick,1000); }
+  const TOOLS={
+    fraction:a=>{ try{ const v=fracCalc(a); const m=mixed(v); return '`'+a+'` = **'+fs(v)+'**'+(m?' = '+m:'')+(v[1]!==1?' ≈ '+(+(v[0]/v[1]).toPrecision(10)):'')+'\n\nExact fraction math, done on your device.'; }catch(e){ return 'Usage: `/fraction 3/4 + 5/6` (also - * / ^ and brackets)'; } },
+    gcd:a=>{ const x=(a.match(/\d+/g)||[]).map(Number).filter(n=>n>0&&n<1e12); if(x.length<2) return 'Usage: `/gcd 12 18 30`';
+      const g=x.reduce(gcd), l=x.reduce((p,q)=>p/gcd(p,q)*q); return 'For '+x.join(', ')+':\n- **GCD (greatest common divisor): '+g+'**\n- **LCM (least common multiple): '+(Number.isSafeInteger(l)?l:'too large')+'**\n\nTip: GCD × LCM = the product, when there are two numbers.'; },
+    prime:a=>{ const n=parseInt(a); if(!(n>=0)||n>1e12) return 'Usage: `/prime 97`'; let nx=n+1; while(!isPrime(nx)) nx++; let pv=n-1; while(pv>1&&!isPrime(pv)) pv--;
+      let f=''; if(n>3&&!isPrime(n)){ let m=n,out=[]; for(let k=2;k*k<=m;k++) while(m%k===0){ out.push(k); m/=k; } if(m>1) out.push(m); f='\n- It factors as '+out.join(' × '); }
+      return '**'+n+(isPrime(n)?' is prime.**':' is not prime.**')+f+'\n- Next prime: '+nx+(pv>1?'\n- Previous prime: '+pv:''); },
+    percent:a=>{ let m;
+      if((m=a.match(/^(-?[\d.]+)\s*%?\s*of\s*(-?[\d.]+)$/i))) return m[1]+'% of '+m[2]+' = **'+(+(m[1]*m[2]/100).toPrecision(12))+'**';
+      if((m=a.match(/^(-?[\d.]+)\s*(?:out of|\/)\s*(-?[\d.]+)$/i))) return m[1]+' out of '+m[2]+' = **'+(+(m[1]/m[2]*100).toPrecision(10))+'%**';
+      if((m=a.match(/^(-?[\d.]+)\s*(?:to|->|→)\s*(-?[\d.]+)$/i))){ const c=(m[2]-m[1])/Math.abs(m[1])*100; return 'From '+m[1]+' to '+m[2]+' is a **'+(c>=0?'+':'')+(+c.toPrecision(10))+'% '+(c>=0?'increase':'decrease')+'**'; }
+      return 'Usage: `/percent 15 of 80`, `/percent 12 out of 80` or `/percent 40 to 50`'; },
+    base:a=>{ const m=a.match(/^([0-9a-z]+)\s*(?:from\s*(\d+)\s*)?to\s*(\d+)$/i); if(!m) return 'Usage: `/base 255 to 2` or `/base ff from 16 to 10`';
+      const from=+(m[2]||10),to=+m[3]; if(from<2||from>36||to<2||to>36) return 'Bases go from 2 to 36.'; const v=parseInt(m[1],from); if(!Number.isFinite(v)||v.toString(from)!==m[1].toLowerCase().replace(/^0+(?=.)/,'')) return '`'+m[1]+'` is not a valid base-'+from+' number.';
+      return '`'+m[1]+'` in base '+from+' = **'+v.toString(to).toUpperCase()+'** in base '+to+(to!==10&&from!==10?' (that is '+v+' in base 10)':''); },
+    table:a=>{ const n=parseInt(a); if(!(Math.abs(n)>0)||Math.abs(n)>1000) return 'Usage: `/table 7`'; let s='**The '+n+' times table**\n\n| × | = |\n|---|---|\n'; for(let k=1;k<=12;k++) s+='| '+n+' × '+k+' | '+n*k+' |\n'; return s+'\nWant to practise? Try `/quiz the '+n+' times table`.'; },
+    random:a=>{ if(/dice|die/i.test(a)) return 'You rolled a **'+(1+Math.floor(Math.random()*6))+'**.'; if(/coin/i.test(a)) return 'The coin landed on **'+(Math.random()<.5?'heads':'tails')+'**.';
+      const x=(a.match(/-?\d+/g)||[]).map(Number); const lo=x.length>1?Math.min(x[0],x[1]):1, hi=x.length>1?Math.max(x[0],x[1]):(x[0]||100); return 'Random whole number from '+lo+' to '+hi+': **'+(lo+Math.floor(Math.random()*(hi-lo+1)))+'**'; },
+    timer:a=>{ const n=parseFloat(a)||25; if(n<=0||n>180) return 'Usage: `/timer 25` (minutes, up to 180)'; startTimer(n); return 'Focus timer started for **'+n+' minutes**. It is shown at the top of the page and beeps when time is up.'; }};
+  CMDS.push(['/fraction','3/4 + 5/6','Exact fraction math',1],['/gcd','12 18','Greatest common divisor and least common multiple',1],['/prime','97','Is it prime? Next and previous prime',1],['/percent','15 of 80','Percent of, out of, and change',1],['/base','255 to 2','Convert between number bases',1],['/table','7','Times table',1],['/random','1 100','Random number, dice or coin',1],['/timer','25','Focus timer in minutes',1]);
+  const _cmd2=cmd;
+  cmd=function(t){ const m=String(t).match(/^\/(\w+)\s*([\s\S]*)$/), k=m&&m[1].toLowerCase();
+    if(k&&TOOLS[k]) return {local:TOOLS[k](m[2].trim())};
+    if(k==='help') return {local:HELP+'\n\n**Instant tools**\n- `/fraction 3/4 + 5/6` exact fraction math\n- `/gcd 12 18` greatest common divisor and least common multiple\n- `/prime 97` checks primes and finds the next one\n- `/percent 15 of 80`, `/percent 12 out of 80`, `/percent 40 to 50`\n- `/base 255 to 2` converts between number bases\n- `/table 7` shows a times table\n- `/random 1 100`, `/random dice`, `/random coin`\n- `/timer 25` starts a focus timer\n- `/system 2x + y = 5, x - y = 1` solves systems of equations exactly\n- `/run print(2**100)` runs Python right in your browser (every Python code block also has a **Run** button)\n\n**More**\n- The + menu has **Speak a question** (voice input) and a **Sketch pad** to draw a problem\n- **Print** under an answer prints it or saves it as a PDF\n- Press **?** to see keyboard shortcuts'};
+    return _cmd2.apply(this,arguments); };
+
+  /* ================= more features ================= */
+  Object.assign(NXI,{
+    mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>',
+    keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/>',
+    printer:'<path d="M6 9V2h12v7"/><rect x="2" y="9" width="20" height="8" rx="2"/><path d="M6 14h12v8H6z"/>',
+    eraser:'<path d="m7 21-4-4 10-10 7 7-7 7z"/><path d="M22 21H7M5 13l6 6"/>',
+    undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+    calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'});
+  const pmAdd=(menuId,icon,text,fn)=>{ const menuEl=$(menuId); if(!menuEl) return null; const b=E('button','pmi'); b.type='button'; b.append(nxIcon(icon),E('span',null,text));
+    b.onclick=e=>{ e.stopPropagation(); menuEl.classList.remove('open'); fn(); }; menuEl.appendChild(b); return b; };
+  const say=(t,ms)=>{ note.textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },ms||4000); };
+
+  /* ---- voice input: speak your question ---- */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){ let rec=null;
+    const micBtn=pmAdd('plusmenu','mic','Speak a question',()=>{
+      if(rec){ rec.stop(); return; }
+      rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=false;
+      const base=inp.value?inp.value.replace(/\s*$/,' '):'';
+      rec.onresult=e=>{ let t=''; for(const r of e.results) t+=r[0].transcript; inp.value=base+t; inp.dispatchEvent(new Event('input')); };
+      rec.onerror=e=>say(e.error==='not-allowed'?'Microphone access was blocked. Allow it in your browser to speak.':'I could not hear that. Please try again.');
+      rec.onend=()=>{ rec=null; document.body.classList.remove('nx-listening'); if(note.textContent.startsWith('Listening')) say('Got it. Press Enter to send.',3000); inp.focus(); };
+      document.body.classList.add('nx-listening'); say('Listening… speak your question (open the + menu again to stop).',15000); rec.start(); });
+  }
+
+  /* ---- sketch pad: draw a problem and send it ---- */
+  const sk=E('dialog','nxd'); sk.id='nxsketch'; document.body.appendChild(sk);
+  sk.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">Sketch pad</h3><button class="btn still" data-s="pen">'+IC('pencil')+'Pen</button><button class="btn still" data-s="eraser">'+IC('eraser')+'Eraser</button><button class="btn still" data-s="undo" aria-label="Undo">'+ICo('undo')+'</button><button class="btn still" data-s="clear">Clear</button><button class="btn still" data-s="x" aria-label="Close">'+ICo('x')+'</button></div>'
+    +'<canvas id="skc" width="1040" height="640"></canvas><div class="row"><span class="sk-tip">Draw your problem, a diagram or your working.</span><button class="btn" data-s="send"></button></div>';
+  const skc=sk.querySelector('#skc'), sg2=skc.getContext('2d'); let tool='pen', drawing=false, strokes=[], curS=null;
+  const skPaint=()=>{ sg2.fillStyle='#fff'; sg2.fillRect(0,0,skc.width,skc.height); sg2.lineCap=sg2.lineJoin='round';
+    for(const s of strokes){ sg2.strokeStyle=s.er?'#fff':'#111'; sg2.lineWidth=s.er?28:5; sg2.beginPath(); s.p.forEach(([x,y],i)=>i?sg2.lineTo(x,y):sg2.moveTo(x,y)); if(s.p.length===1) sg2.lineTo(s.p[0][0]+.1,s.p[0][1]); sg2.stroke(); } };
+  const skPos=e=>{ const r=skc.getBoundingClientRect(); return [(e.clientX-r.left)*skc.width/r.width,(e.clientY-r.top)*skc.height/r.height]; };
+  skc.onpointerdown=e=>{ drawing=true; skc.setPointerCapture(e.pointerId); curS={er:tool==='eraser',p:[skPos(e)]}; strokes.push(curS); skPaint(); };
+  skc.onpointermove=e=>{ if(!drawing) return; curS.p.push(skPos(e)); skPaint(); };
+  skc.onpointerup=skc.onpointercancel=()=>{ drawing=false; };
+  const sendBtn2=sk.querySelector('[data-s="send"]');
+  sk.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const s=b.dataset.s;
+    if(s==='pen'||s==='eraser'){ tool=s; sk.querySelectorAll('[data-s="pen"],[data-s="eraser"]').forEach(x=>x.classList.toggle('on',x===b)); }
+    else if(s==='undo'){ strokes.pop(); skPaint(); } else if(s==='clear'){ strokes=[]; skPaint(); } else if(s==='x') sk.close();
+    else if(s==='send'){ if(!strokes.length) return say('Draw something first.');
+      skc.toBlob(async blob=>{ const file=new File([blob],'sketch.png',{type:'image/png'});
+        if(typeof imgCaps!=='undefined'&&imgCaps){ await addImgs([file]); sk.close(); if(!inp.value.trim()) inp.value='Please solve the problem in my drawing.'; inp.focus(); inp.dispatchEvent(new Event('input')); }
+        else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='neoxai-sketch.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); } },'image/png'); } });
+  const openSketch=()=>{ const canSend=typeof imgCaps!=='undefined'&&!!imgCaps; sendBtn2.innerHTML=canSend?IC('send')+'Add to message':IC('download')+'Download';
+    sk.querySelector('[data-s="pen"]').classList.add('on'); tool='pen'; skPaint(); sk.showModal(); };
+  pmAdd('plusmenu','pencil','Sketch pad',openSketch);
+
+  /* ---- daily challenge on the start screen ---- */
+  const DAILY=['A rectangle has a perimeter of 36 cm and its length is twice its width. What is its area?',
+    'What is the sum of the whole numbers from 1 to 100?','Solve for x: 3(x - 4) = 2x + 5',
+    'A shirt costs 40 after a 20% discount. What was the original price?','How many diagonals does a hexagon have?',
+    'Find two numbers whose sum is 20 and whose product is 96.','What is the last digit of 7^100?',
+    'A train travels 180 km in 2.5 hours. At the same speed, how far does it go in 4 hours?','Simplify: (2^5 × 2^3) / 2^6',
+    'The angles of a triangle are in the ratio 2 : 3 : 4. What is the largest angle?','How many ways can 5 books be arranged on a shelf?',
+    'Solve: x^2 - 7x + 12 = 0','What is 0.125 as a fraction in lowest terms?','A circle has area 49π. What is its circumference?',
+    'If 3 workers build a wall in 12 days, how long do 4 workers take?','Find the mean and median of 3, 7, 7, 9, 14','Which is bigger: 2^30 or 10^9?',
+    'The sum of three consecutive even numbers is 78. What are they?','What is the probability of getting at least one 6 in two dice rolls?',
+    'A ladder 13 m long leans on a wall with its foot 5 m from the wall. How high does it reach?','Solve the system: 2x + y = 11 and x - y = 1',
+    'What is 15% of 15% of 400?','How many seconds are in a week?','Find the slope of the line through (2, 3) and (6, 11).'];
+  const dayNo=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5), dq=DAILY[dayNo%DAILY.length];
+  const daily=E('div','nx-daily');
+  daily.innerHTML='<div class="dl-k">'+IC('calendar')+'Today’s challenge</div>';
+  daily.appendChild(E('div','dl-q',dq));
+  const drow=E('div','dl-row'), hintB=E('button','btn still'), solB=E('button','btn still');
+  hintB.innerHTML=IC('bulb')+'Try it with hints'; solB.innerHTML=IC('list')+'Show the solution';
+  hintB.onclick=()=>send('Today’s challenge: '+dq+' Do not tell me the answer. Give me one hint to get started and let me try.');
+  solB.onclick=()=>send('Solve step by step: '+dq);
+  drow.append(hintB,solB); daily.appendChild(drow); chipBox.before(daily);
+
+  /* ---- print or save one answer as PDF ---- */
+  const _tools2=addTools;
+  addTools=function(b,text){ const r=_tools2.apply(this,arguments); const bar=b.querySelector('.nxm');
+    if(bar){ const pb=E('button'); pb.innerHTML=IC('printer')+'Print'; pb.title='Print this answer or save it as a PDF';
+      pb.onclick=()=>{ b.classList.add('nx-print'); document.body.classList.add('nx-printing'); const done=()=>{ b.classList.remove('nx-print'); document.body.classList.remove('nx-printing'); removeEventListener('afterprint',done); }; addEventListener('afterprint',done); window.print(); setTimeout(done,1500); };
+      const meta=bar.querySelector('.nx-meta'); meta?bar.insertBefore(pb,meta):bar.appendChild(pb); }
+    return r; };
+  { const lb=[...chat.querySelectorAll('.msg.bot')].pop(); if(lb&&lb._t) addTools(lb,lb._t); }
+
+  /* ---- /system: solve linear systems exactly ---- */
+  const fA=(a,b)=>R(a[0]*b[1]+b[0]*a[1],a[1]*b[1]), fM=(a,b)=>R(a[0]*b[0],a[1]*b[1]), fD=(a,b)=>R(a[0]*b[1],a[1]*b[0]), fN=a=>[-a[0],a[1]];
+  function linSide(s){ s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/\*/g,''); if(!s) throw 0; const o={'#':[0,1]};
+    for(const term of s.match(/[+-]?[^+-]+/g)||[]){ const m=term.match(/^([+-]?)(\d*\.?\d*(?:\/\d+)?)([a-z]?)$/i); if(!m||(!m[2]&&!m[3])) throw 0;
+      let c=m[2]?fracCalc(m[2]):[1,1]; if(m[1]==='-') c=fN(c); const k=m[3]?m[3].toLowerCase():'#'; o[k]=fA(o[k]||[0,1],c); } return o; }
+  TOOLS.system=a=>{ const usage='Usage: `/system 2x + y = 5, x - y = 1` (up to 4 equations, separated by commas)';
+    try{ const eqs=a.split(/[,;\n]|\band\b/i).map(x=>x.trim()).filter(Boolean); if(eqs.length<2||eqs.length>4) return usage;
+      const rows=eqs.map(e=>{ const p=e.split('='); if(p.length!==2) throw 0; const L=linSide(p[0]),Rr=linSide(p[1]); return {L,Rr}; });
+      const vars=[...new Set(rows.flatMap(r=>[...Object.keys(r.L),...Object.keys(r.Rr)]).filter(k=>k!=='#'))].sort();
+      if(vars.length!==eqs.length) return 'I found '+vars.length+' unknown(s) ('+vars.join(', ')+') but '+eqs.length+' equation(s). Give one equation per unknown.';
+      const n=vars.length, A=rows.map(({L,Rr})=>[...vars.map(v=>fA(L[v]||[0,1],fN(Rr[v]||[0,1]))), fA(Rr['#'],fN(L['#']))]);
+      for(let c=0;c<n;c++){ let p=c; while(p<n&&A[p][c][0]===0) p++; if(p===n) return 'This system has **no unique solution** (the equations are dependent or contradict each other).';
+        [A[c],A[p]]=[A[p],A[c]]; for(let i=0;i<n;i++) if(i!==c&&A[i][c][0]!==0){ const f=fD(A[i][c],A[c][c]); for(let j=c;j<=n;j++) A[i][j]=fA(A[i][j],fN(fM(f,A[c][j]))); } }
+      const sol=vars.map((v,i)=>[v,fD(A[i][n],A[i][i])]);
+      return 'Solving\n'+eqs.map(e=>'- `'+e+'`').join('\n')+'\n\n'+sol.map(([v,f])=>'**'+v+' = '+fs(f)+'**'+(f[1]!==1?' ≈ '+(+(f[0]/f[1]).toPrecision(8)):'')).join('\n\n')+'\n\nSolved exactly on your device. Ask me to show the elimination steps if you want to see how.';
+    }catch(e){ return usage; } };
+  CMDS.push(['/system','2x + y = 5, x - y = 1','Solve a system of equations exactly',1]);
+
+  /* ---- keyboard shortcuts panel (press ?) ---- */
+  const kd=E('dialog','nxd'); kd.id='nxkeys'; document.body.appendChild(kd);
+  const KEYS=[['Enter','Send your message'],['Shift + Enter','New line'],['/','Show every command'],['Ctrl/⌘ + K','Command palette'],['Esc','Close menus and panels'],['?','Show these shortcuts']];
+  kd.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">Keyboard shortcuts</h3><button class="btn still" aria-label="Close">'+ICo('x')+'</button></div>'+KEYS.map(([k,d])=>'<div class="kk"><span>'+d+'</span><kbd>'+k+'</kbd></div>').join('');
+  kd.querySelector('button').onclick=()=>kd.close(); kd.addEventListener('click',e=>{ if(e.target===kd) kd.close(); });
+  pmAdd('nxmenu','keyboard','Keyboard shortcuts',()=>kd.showModal());
+  addEventListener('keydown',e=>{ if(e.key!=='?'||e.metaKey||e.ctrlKey) return; const a=document.activeElement;
+    if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)||document.querySelector('dialog[open]')) return; e.preventDefault(); kd.showModal(); });
+
+  /* ================= Neo-2.0 Asteroid (private preview) ================= */
+  // The public sees "coming soon". Open the page once with ?preview=asteroid2 to unlock it on this device; ?preview=off locks it again.
+  const PK='neoxai-preview';
+  if(/[?&]preview=asteroid2\b/.test(location.search)) store.set(PK,'asteroid2');
+  if(/[?&]preview=off\b/.test(location.search)) store.set(PK,null);
+  const A2=MODELS.find(m=>m.id==='asteroid2'), A2soon={...A2};
+  function setPreview(on){
+    if(on){ Object.assign(A2,{lock:false,soon:false,badge:'PREVIEW',d:'The coding specialist. Plans first, writes complete tested code, finds the root cause of bugs and runs Python and JavaScript right in the chat.'});
+      if(store.get('neoxai-model')==='asteroid2') mid='asteroid2'; }
+    else { Object.assign(A2,A2soon); if(mid==='asteroid2') mid='asteroid'; }
+    renderModels(); }
+  window.nxPreview=setPreview;
+  if(store.get(PK)==='asteroid2') setPreview(true);
+
+  /* ---- run Python in the browser (Pyodide, in a background worker so it can be stopped) ---- */
+  const PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  const PYW="importScripts('"+PYV+"pyodide.js');let py=null;"
+    +"onmessage=async e=>{const {id,code}=e.data;try{if(!py)py=await loadPyodide({indexURL:'"+PYV+"'});postMessage({id,t:'ready'});"
+    +"py.setStdout({batched:s=>postMessage({id,t:'out',s})});py.setStderr({batched:s=>postMessage({id,t:'err',s})});"
+    +"try{await py.loadPackagesFromImports(code)}catch(_){}"
+    +"const r=await py.runPythonAsync(code);if(r!==undefined&&r!==null&&typeof r!=='object')postMessage({id,t:'out',s:String(r)});postMessage({id,t:'done'})}"
+    +"catch(err){postMessage({id,t:'err',s:String(err&&err.message||err)});postMessage({id,t:'done'})}};";
+  let pyW=null, pyQ=Promise.resolve();
+  // runs are queued so only one program uses Python at a time
+  function runPy(code,pre,onDone){ pre.textContent='Waiting for the previous run to finish…'; pyQ=pyQ.then(()=>new Promise(res=>runPy1(code,pre,()=>{ onDone(); res(); }))); }
+  function runPy1(code,pre,onDone){
+    if(!pyW){ try{ pyW=new Worker(URL.createObjectURL(new Blob([PYW],{type:'text/javascript'}))); }catch(e){ pre.textContent='Python cannot start in this browser.'; onDone(); return; } }
+    const w=pyW, id=Math.random().toString(36).slice(2); let got=false, lim=null, over=false;
+    pre.textContent='Starting Python… (the first run downloads it, about 10 MB)';
+    const finish=()=>{ if(over) return; over=true; clearTimeout(lim); w.removeEventListener('message',h); onDone(); };
+    const kill=msg=>{ w.terminate(); if(pyW===w) pyW=null; pre.textContent=(got?pre.textContent+'\n':'')+msg; finish(); };
+    const h=e=>{ const d=e.data; if(!d||d.id!==id) return;
+      if(d.t==='ready'){ pre.textContent='Running…'; clearTimeout(lim); lim=setTimeout(()=>kill('[Stopped: the code ran for more than 15 seconds. Is there an endless loop?]'),15000); }
+      else if(d.t==='out'||d.t==='err'){ if(!got){ pre.textContent=''; got=true; } const s=d.t==='err'?String(d.s).split('\n').filter(l=>l.trim()&&!/^\s*[\^~]+\s*$/.test(l)).slice(-2).join('\n'):d.s; pre.textContent+=(pre.textContent?'\n':'')+(d.t==='err'?'Error: ':'')+s; }
+      else if(d.t==='done'){ if(!got) pre.textContent='(no output; use print() to show results)'; finish(); } };
+    w.addEventListener('message',h); lim=setTimeout(()=>{ if(!got) kill('Python did not start. Check your internet connection and try again.'); },60000);
+    w.postMessage({id,code}); }
+
+  /* ---- coding actions on every code block: Run Python, Explain, Find bugs, Add tests ---- */
+  const _codeBox=codeBox;
+  codeBox=function(lang,code){ const box=_codeBox.apply(this,arguments), bar=box.querySelector('.cbh'), L=String(lang||'').toLowerCase();
+    const mk=(html,title,f)=>{ const b=E('button'); b.innerHTML=html; b.title=title; b.onclick=()=>f(b); bar.appendChild(b); return b; };
+    if(/^(py|python|python3)$/.test(L)){ let out=null, running=false;
+      mk(IC('play')+'Run','Run this Python code in your browser',b=>{ if(running) return;
+        if(out&&!running){ out.remove(); out=null; b.innerHTML=IC('play')+'Run'; return; }
+        out=E('div','cbo'); const pre=E('pre','cbt'); out.appendChild(pre); box.appendChild(out); running=true; b.innerHTML=IC('stop')+'Running';
+        runPy(code,pre,()=>{ running=false; b.innerHTML=IC('x')+'Close output'; }); }); }
+    const fence='\n```'+L+'\n'+code+'\n```';
+    mk(IC('bulb')+'Explain','Explain this code step by step',()=>send('Explain this code step by step:'+fence));
+    mk(IC('search')+'Find bugs','Find bugs and fix them',()=>send('Find the bugs in this code, explain the root cause of each and give the fixed version:'+fence));
+    mk(IC('check')+'Add tests','Write tests for this code',()=>send('Write tests for this code and show the expected output:'+fence));
+    return box; };
+  NXI.search=NXI.search||'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>';
+  CMDS.push(['/run','python code','Run Python code right here',1]);
+  TOOLS.run=a=>{ if(!a.trim()) return 'Usage: `/run print(2**100)` (Python, runs in your browser)'; return 'Here is your Python code. Press **Run** to run it in your browser.\n\n```python\n'+a+'\n```'; };
+
+  /* ---- "/" from anywhere opens the command list ---- */
+  addEventListener('keydown',e=>{ if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey) return;
+    const a=document.activeElement; if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)) return;
+    if(document.querySelector('dialog[open]')||$('nxlab').classList.contains('open')) return;
+    e.preventDefault(); inp.focus(); if(!inp.value){ inp.value='/'; inp.dispatchEvent(new Event('input')); } });
+})();
+</script>
+<script>
+/* =====================================================================
+   Accounts: sign in with Google or with email and password (Supabase Auth).
+   The server sends the public settings from /api/auth-config; when they are
+   missing, the Sign in button stays hidden and the page works as before.
+   ===================================================================== */
+(function(){
+  const E=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  Object.assign(NXI,{
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>'});
+  // Google's own "G" mark, which Google asks sign-in buttons to use
+  const GOOGLE='<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+  let sb=null, session=null, cfg=null;
+  window.nxAuthHeader=()=>session&&session.access_token?{Authorization:'Bearer '+session.access_token}:{};
+
+  /* ---- header: Sign in button, or your initial with an account menu ---- */
+  const btn=E('button','btn still'); btn.id='nxacct'; btn.hidden=true; $('nxmore').before(btn);
+  const menuEl=E('div'); menuEl.id='nxacctmenu'; document.body.appendChild(menuEl);
+  btn.onclick=e=>{ e.stopPropagation(); if(session) menuEl.classList.toggle('open'); else openAuth(); };
+  document.addEventListener('click',e=>{ if(!menuEl.contains(e.target)) menuEl.classList.remove('open'); });
+  const nameOfUser=u=>{ const m=(u&&u.user_metadata)||{}; return m.full_name||m.name||(u&&u.email?u.email.split('@')[0]:''); };
+  function paint(){
+    const u=session&&session.user;
+    window.nxUser=u?{email:u.email,name:nameOfUser(u),first:String(nameOfUser(u)).split(/[\s._-]/)[0].replace(/^./,c=>c.toUpperCase())}:null;
+    btn.hidden=!cfg; btn.replaceChildren(); btn.classList.toggle('nx-av',!!u);
+    if(u){ btn.textContent=(window.nxUser.first||'?')[0].toUpperCase(); btn.title='Your account'; btn.setAttribute('aria-label','Your account'); }
+    else { btn.innerHTML=IC('user')+'Sign in'; btn.title='Sign in'; btn.removeAttribute('aria-label'); }
+    menuEl.replaceChildren();
+    if(u){ const head=E('div','am-head'); head.append(E('b',null,window.nxUser.name),E('small',null,u.email||'')); menuEl.appendChild(head);
+      const prov=(u.app_metadata&&u.app_metadata.provider)==='google'?'Signed in with Google':'Signed in with email';
+      menuEl.appendChild(E('div','am-sub',prov));
+      const sy=E('button','pmi'); sy.title='Sync now'; sy.append(nxIcon('sync'),E('span','am-sync',syncText())); sy.onclick=e=>{ e.stopPropagation(); syncOff=false; pull(true); }; menuEl.appendChild(sy);
+      const out=E('button','pmi'); out.append(nxIcon('logout'),E('span',null,'Sign out')); out.onclick=async()=>{ menuEl.classList.remove('open');
+        const canWipe=syncUid&&!syncOff&&synced&&chats.length;
+        const wipe=canWipe&&confirm('Also remove your chats from this device?\n\nThey stay saved in your account, so you get them back when you sign in. Choose Cancel to keep a copy here.');
+        await flush(); stopSync(); await sb.auth.signOut();
+        if(wipe&&!busy){ chats=[]; seen=new Set(); local(); newChat(); renderSide(); } }; menuEl.appendChild(out); }
+    if(window.nxSetGreet) window.nxSetGreet(); }
+
+  /* ---- the sign-in dialog ---- */
+  const d=E('dialog','nxd'); d.id='nxauth'; document.body.appendChild(d);
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+  let mode='in';   // in = sign in, up = create account, reset = forgot password, newpw = choose a new password
+  function view(msg){
+    const T={in:'Sign in',up:'Create your account',reset:'Reset your password',newpw:'Choose a new password'}[mode];
+    d.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">'+T+'</h3><button class="btn still au-x" aria-label="Close">'+ICo('x')+'</button></div>'
+      +(msg?'<p class="au-lead"></p>':'')
+      +(mode==='in'||mode==='up'?'<button class="au-google" type="button">'+GOOGLE+'<span>Continue with Google</span></button><div class="au-or"><span>or use your email</span></div>':'')
+      +'<form class="au-form" novalidate>'
+      +(mode==='up'?'<label for="au-name">Name</label><input class="nxi2" id="au-name" autocomplete="name" maxlength="60">':'')
+      +(mode!=='newpw'?'<label for="au-email">Email</label><input class="nxi2" id="au-email" type="email" autocomplete="email" required>':'')
+      +(mode!=='reset'?'<label for="au-pw">'+(mode==='newpw'?'New password':'Password')+'</label><input class="nxi2" id="au-pw" type="password" minlength="8" autocomplete="'+(mode==='in'?'current-password':'new-password')+'" required>':'')
+      +(mode==='up'||mode==='newpw'?'<small class="au-hint">At least 8 characters.</small>':'')
+      +'<p class="au-msg" role="status" aria-live="polite"></p>'
+      +'<button class="btn still au-go" type="submit">'+{in:'Sign in',up:'Create account',reset:'Send reset link',newpw:'Save new password'}[mode]+'</button></form>'
+      +'<div class="au-links">'+(mode==='in'?'<button type="button" data-m="reset">Forgot password?</button><button type="button" data-m="up">New here? Create an account</button>'
+        :mode==='up'?'<button type="button" data-m="in">Already have an account? Sign in</button>':mode==='reset'?'<button type="button" data-m="in">Back to sign in</button>':'')+'</div>'
+      +'<p class="au-note">Signing in keeps your chats in sync across all your devices.</p>';
+    if(msg) d.querySelector('.au-lead').textContent=msg;
+    d.querySelector('.au-x').onclick=()=>d.close();
+    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; view(); });
+    const g=d.querySelector('.au-google'); if(g) g.onclick=google;
+    d.querySelector('.au-form').onsubmit=e=>{ e.preventDefault(); submit(); };
+    const first=d.querySelector('input'); if(first) setTimeout(()=>first.focus(),30); }
+  const say=(t,ok)=>{ const m=d.querySelector('.au-msg'); if(m){ m.textContent=t; m.classList.toggle('ok',!!ok); } };
+  const busyBtn=on=>{ const b=d.querySelector('.au-go'); if(b){ b.disabled=on; b.classList.toggle('au-busy',on); } };
+  const here=()=>location.origin+location.pathname;
+  async function google(){ if(!sb) return; say('Opening Google…',true);
+    const { error }=await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:here() } });
+    if(error) say(nice(error)); }
+  const nice=err=>{ const m=String(err&&err.message||err||'');
+    if(/invalid login/i.test(m)) return 'That email and password do not match. Check them, or reset your password.';
+    if(/not confirmed/i.test(m)) return 'Please confirm your email first. We sent you a link when you signed up.';
+    if(/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try signing in instead.';
+    if(/rate|too many/i.test(m)) return 'Too many tries. Please wait a minute and try again.';
+    if(/provider is not enabled/i.test(m)) return 'This sign-in method is not switched on yet.';
+    if(/fetch|network/i.test(m)) return 'Could not reach the sign-in service. Check your connection.';
+    return m||'Something went wrong. Please try again.'; };
+  async function submit(){ if(!sb) return;
+    const v=id=>{ const el=d.querySelector('#'+id); return el?el.value.trim():''; }, email=v('au-email'), pw=(d.querySelector('#au-pw')||{}).value||'';
+    if(mode!=='newpw'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('Please enter a valid email address.');
+    if(mode!=='reset'&&pw.length<8&&mode!=='in') return say('Your password needs at least 8 characters.');
+    if(mode==='in'&&!pw) return say('Please enter your password.');
+    busyBtn(true); say('');
+    try{
+      if(mode==='in'){ const { error }=await sb.auth.signInWithPassword({ email, password:pw }); if(error) throw error; d.close(); }
+      else if(mode==='up'){ const { data, error }=await sb.auth.signUp({ email, password:pw, options:{ emailRedirectTo:here(), data:{ full_name:v('au-name')||undefined } } }); if(error) throw error;
+        if(data&&data.session) d.close(); else say('Almost done! We sent a confirmation link to '+email+'. Open it to finish creating your account.',true); }
+      else if(mode==='reset'){ const { error }=await sb.auth.resetPasswordForEmail(email,{ redirectTo:here() }); if(error) throw error; say('If an account exists for '+email+', a reset link is on its way.',true); }
+      else if(mode==='newpw'){ const { error }=await sb.auth.updateUser({ password:pw }); if(error) throw error; say('Your new password is saved.',true); setTimeout(()=>d.close(),1200); }
+    }catch(e){ say(nice(e)); } finally{ busyBtn(false); } }
+  function openAuth(msg){ if(!sb) return; mode='in'; view(msg); if(!d.open) d.showModal(); }
+  window.nxOpenAuth=openAuth;
+
+  /* ---- chat sync: your chats follow your account to every device ----
+     Each chat is one row in the Supabase table "chats" (see SETUP-LOGIN.md).
+     Edits upload a moment after they happen; other devices pull when you sign in,
+     come back to the tab, or press "Sync now". The newest change to a chat wins,
+     and deleting a chat deletes it everywhere. */
+  const local=()=>{ try{ localStorage.setItem('neoxai-chats',JSON.stringify(chats.slice(0,40))); }catch(e){} };
+  const sid=c=>String(c.id);
+  // the same content always gives the same text, whatever order the keys come back in
+  const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
+  const hashOf=c=>canon({...c,up:0});
+  // very large chats (lots of pictures) upload without the pictures
+  const slim=c=>{ const { up, ...rest }=c; if(JSON.stringify(rest).length<1.5e6) return rest;
+    return { ...rest, msgs:(rest.msgs||[]).map(m=>{ if(!m.imgs) return m; const { imgs, ...m2 }=m; return m2; }) }; };
+  let syncUid=null, syncOff=false, sent=new Map(), gone=new Set(), seen=new Set(chats.map(sid)),
+      pushT=0, pushing=null, pulling=null, lastPull=0, synced=0, syncMsg='';
+  const goneKey=()=>'neoxai-sync-gone-'+syncUid;
+  const saveGone=()=>{ try{ localStorage.setItem(goneKey(),JSON.stringify([...gone])); }catch(e){} };
+  const ago=t=>{ const s=(Date.now()-t)/1000; return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
+  function syncText(){ return syncMsg||(synced?'Chats synced · '+ago(synced):'Sync chats now'); }
+  function status(t){ syncMsg=t||''; const el=menuEl.querySelector('.am-sync'); if(el) el.textContent=syncText(); }
+  function fail(e){ const m=String(e&&(e.message||e.code)||e), code=String(e&&e.code||'');
+    if(/42P01|PGRST20[25]/.test(code)||/does not exist|could not find the table/i.test(m)){ syncOff=true; status('Chat sync is not set up yet'); }
+    else if(/fetch|network|offline/i.test(m)) status('Offline · will sync when you are back');
+    else status('Sync paused · '+m.slice(0,80)); }
+
+  // called by saveChats() after every change on this device
+  window.nxOnSave=()=>{ const now=new Set(chats.map(sid));
+    if(syncUid){ seen.forEach(id=>{ if(!now.has(id)) gone.add(id); }); saveGone(); }
+    seen=now; queue(); };
+  function queue(ms){ if(!syncUid||syncOff) return; clearTimeout(pushT); pushT=setTimeout(push,ms==null?1500:ms); }
+
+  async function push(){
+    if(!sb||!syncUid||syncOff) return;
+    if(pushing||pulling){ queue(); return; }
+    const uid=syncUid, rows=[], marks=[];
+    chats.forEach(c=>{ if(!c.msgs||!c.msgs.length) return; const id=sid(c), h=hashOf(c); if(sent.get(id)===h) return;
+      c.up=Date.now(); rows.push({ user_id:uid, id, title:String(c.title||'').slice(0,200), ts:c.up, deleted:false, data:slim(c) }); marks.push([id,h]); });
+    gone.forEach(id=>{ rows.push({ user_id:uid, id, title:'', ts:Date.now(), deleted:true, data:null }); marks.push([id,null]); });
+    if(!rows.length) return;
+    local(); status('Syncing…');
+    pushing=(async()=>{ for(let i=0;i<rows.length;i+=20){
+      const { error }=await sb.from('chats').upsert(rows.slice(i,i+20),{ onConflict:'user_id,id' }); if(error) throw error;
+      if(uid!==syncUid) return;
+      marks.slice(i,i+20).forEach(([id,h])=>{ if(h==null){ gone.delete(id); sent.delete(id); } else sent.set(id,h); }); } })();
+    try{ await pushing; if(uid===syncUid){ saveGone(); synced=Date.now(); status(); } }catch(e){ fail(e); }
+    finally{ pushing=null; } }
+
+  async function pull(force){
+    if(!sb||!syncUid||syncOff) return;
+    if(pulling) return pulling;
+    if(!force&&Date.now()-lastPull<15000) return;
+    const uid=syncUid; lastPull=Date.now(); clearTimeout(pushT); status('Syncing…');
+    pulling=(async()=>{
+      if(pushing) await pushing.catch(()=>{});
+      let all=[];
+      for(let from=0;;from+=500){
+        const { data, error }=await sb.from('chats').select('id,ts,deleted,data').eq('user_id',uid).order('ts',{ ascending:false }).range(from,from+499);
+        if(error) throw error; all=all.concat(data||[]); if(!data||data.length<500) break; }
+      if(uid===syncUid) merge(all); })();
+    try{ await pulling; if(uid===syncUid){ synced=Date.now(); status(); } }catch(e){ fail(e); }
+    finally{ pulling=null; }
+    queue(200); }   // upload whatever this device has that the account does not
+
+  function merge(rows){
+    const byId=new Map(chats.map(c=>[sid(c),c])); let changed=false, reopen=false, drop=false;
+    rows.forEach(r=>{ const id=String(r.id), c=byId.get(id), rts=Number(r.ts)||0;
+      if(gone.has(id)) return;                                 // deleted here, upload pending
+      if(c&&c===cur&&busy) return;                             // an answer is streaming into it right now
+      if(r.deleted){ sent.delete(id);
+        if(c&&(c.up||0)<=rts){ chats=chats.filter(k=>k!==c); byId.delete(id); changed=true; if(c===cur) drop=true; }
+        return; }
+      if(!r.data||!Array.isArray(r.data.msgs)) return;
+      if(!c){ const n={ ...r.data, id:r.data.id!=null?r.data.id:id, up:rts }; chats.push(n); byId.set(id,n); sent.set(id,hashOf(n)); changed=true; return; }
+      const lup=c.up||0;
+      if(rts>lup){ Object.keys(c).forEach(k=>delete c[k]); Object.assign(c,r.data,{ id:c.id!=null?c.id:(r.data.id!=null?r.data.id:id), up:rts });
+        sent.set(id,hashOf(c)); changed=true; if(c===cur) reopen=true; }
+      else if(rts===lup&&hashOf(r.data)===hashOf(slim(c))) sent.set(id,hashOf(c));   // already the same
+    });
+    if(!changed) return;
+    chats.sort((a,b)=>(b.ts||0)-(a.ts||0)); seen=new Set(chats.map(sid)); local();
+    if(drop) newChat(); else if(reopen) openChat(cur); else renderSide(); }
+
+  async function flush(){ clearTimeout(pushT); try{ if(pulling) await pulling; if(pushing) await pushing; await push(); }catch(e){} }
+  function startSync(){ const uid=session&&session.user&&session.user.id; if(!uid||uid===syncUid) return;
+    syncUid=uid; syncOff=false; sent=new Map(); synced=0; syncMsg='';
+    try{ gone=new Set(JSON.parse(localStorage.getItem(goneKey())||'[]')); }catch(e){ gone=new Set(); }
+    seen=new Set(chats.map(sid)); pull(true); }
+  function stopSync(){ clearTimeout(pushT); syncUid=null; sent=new Map(); gone=new Set(); synced=0; syncMsg=''; }
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') pull(); else if(syncUid){ clearTimeout(pushT); push(); } });
+  addEventListener('online',()=>{ if(syncUid){ syncOff=false; pull(true); } });
+  window.nxSync={ pull, push, merge, state:()=>({ syncUid, syncOff, sent:[...sent.keys()], gone:[...gone], synced, syncMsg }) };   // for testing
+
+  /* ---- start: fetch the public settings, then load Supabase ---- */
+  function loadLib(){ return window.supabase?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+  async function start(c){
+    if(!c||!c.enabled||!c.url||!c.anon) return;
+    try{ await loadLib(); }catch(e){ return; }
+    cfg=c; sb=window.supabase.createClient(c.url,c.anon,{ auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit' } });
+    const { data }=await sb.auth.getSession(); session=data&&data.session; if(session) startSync(); paint();
+    sb.auth.onAuthStateChange((ev,s)=>{ session=s; if(s&&s.user) startSync(); else stopSync(); paint();
+      if(ev==='SIGNED_IN'&&d.open&&mode!=='newpw') d.close();
+      if(ev==='PASSWORD_RECOVERY'){ mode='newpw'; view(); if(!d.open) d.showModal(); }
+      if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){ note.textContent=ev==='SIGNED_IN'?'Signed in as '+(window.nxUser&&window.nxUser.name||'you')+'.':'Signed out.'; setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); } });
+    if(c.required&&!session) setTimeout(()=>openAuth('Sign in to start chatting with NeoXAI.'),400); }
+  window.nxAuthStart=start;   // also used for testing
+  fetch('/api/auth-config').then(r=>r.ok?r.json():null).then(start).catch(()=>{});
 })();
 </script>
 </body>
