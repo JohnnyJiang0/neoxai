@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terms of use – NeoXAI</title>
+<meta name="description" content="The rules for using NeoXAI, the free maths and coding tutor at chat.neoxai.website.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--fg:#fff;--dim:color-mix(in srgb,var(--fg) 55%,transparent);--line:color-mix(in srgb,var(--fg) 22%,transparent);--glass:color-mix(in srgb,var(--bg) 62%,transparent);--bubble:color-mix(in srgb,var(--fg) 7%,transparent);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--fg) 11%,transparent),transparent 65%);pointer-events:none;z-index:1;will-change:transform}
+@media(hover:none){#glow{display:none}}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--fg);z-index:20}
+nav,main,footer{position:relative;z-index:2}
+a{color:inherit}
+.btn{display:inline-block;text-decoration:none;font:inherit;color:var(--fg);background:var(--glass);border:1px solid var(--line);padding:7px 12px;cursor:pointer;font-size:12px;letter-spacing:1px;text-transform:uppercase;backdrop-filter:blur(8px);border-radius:12px;transition:border-color .2s,box-shadow .2s}
+.btn:hover,.btn:focus-visible,.btn.on{border-color:var(--fg);outline:0;box-shadow:0 0 24px var(--line)}
+.btn.big{background:var(--fg);color:var(--bg);border-color:var(--fg);font-size:14px;letter-spacing:3px;padding:16px 34px;border-radius:999px}
+.btn.big:hover{box-shadow:0 0 50px var(--dim)}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:20px;padding:14px max(20px,4vw);background:linear-gradient(var(--bg),transparent)}
+.logo{font-size:20px;letter-spacing:7px;font-weight:300;text-decoration:none}.logo b{font-weight:800}.sp{flex:1}
+nav a.l{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);text-decoration:none}nav a.l:hover{color:var(--fg)}
+@media(max-width:700px){nav a.l{display:none}}
+h2{font-size:clamp(30px,6vw,60px);font-weight:200;letter-spacing:.1em;margin:0 0 14px;text-shadow:0 0 30px var(--dim)}h2 b{font-weight:800}
+.hint{color:var(--dim);font-size:12px;letter-spacing:3px;text-transform:uppercase}
+section.s{max-width:1000px;margin:0 auto;padding:80px 20px}
+.lead{color:var(--dim);max-width:560px;margin:0 0 30px;font-size:17px}
+.box{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);border-radius:16px;padding:18px}
+.h{font-weight:800;letter-spacing:1.5px;font-size:14px;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:4px;margin:0 0 10px}
+
+footer{border-top:1px solid var(--line);background:var(--glass);text-align:center;color:var(--dim);padding:22px 20px 34px;font-size:11px;letter-spacing:1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+/* ---- design polish ---- */
+nav{top:10px;margin:12px auto 0;max-width:1120px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(16px);padding:9px 12px 9px 22px}
+.spot{position:relative;overflow:hidden}.spot::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--fg) 15%,transparent),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}.spot:hover::before{opacity:1}
+.stp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 26px}.stp span{display:flex;gap:8px;align-items:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:13px;color:var(--dim)}.stp b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:12px}
+.badge{position:absolute;top:18px;right:52px;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border:1px solid var(--fg);border-radius:999px}
+.plan .tl{color:var(--dim);margin:0 0 12px}
+.cmp{margin-top:20px;overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:var(--glass);backdrop-filter:blur(12px)}
+.cmp table{width:100%;border-collapse:collapse;min-width:520px;font-size:15px}.cmp th,.cmp td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left}.cmp tr:last-child td{border-bottom:0}
+.cmp th{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:400}.cmp td:nth-child(n+2),.cmp th:nth-child(n+2){text-align:center}.cmp .y{font-weight:800}.cmp .n{color:var(--dim)}
+.faq{margin-top:34px}.faq h2{font-size:clamp(26px,5vw,44px);font-weight:200;letter-spacing:.1em;margin:0 0 14px}.faq h2 b{font-weight:800}
+.faq details{border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(12px);margin-bottom:8px;padding:0 18px}.faq summary{cursor:pointer;padding:15px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary::after{content:"+";font-weight:300;font-size:20px}.faq details[open] summary::after{content:"–"}.faq details p{margin:0 0 16px;color:var(--dim)}
+.trust{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:18px;color:var(--dim);font-size:13px}
+.dock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;gap:4px;padding:6px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(14px)}.dock button{width:34px;height:34px;border-radius:50%;border:1px solid transparent;background:none;color:var(--fg);cursor:pointer;font-size:16px}.dock button:hover,.dock button.on{border-color:var(--fg)}
+
+/* ---- button animations: hover pop, press squish (plus the magnet below) ---- */
+.btn,.send,.att,.chip,.pmi{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s,background .2s}
+.btn:not(.mbtn):hover,.send:hover,.att:hover,.chip:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 6px 26px var(--line)}
+.btn:not(.mbtn):active,.send:active,.att:active,.chip:active{transform:scale(.93)!important;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.btn,.send,.att,.chip{transition:none}.btn:hover,.send:hover,.att:hover,.chip:hover{transform:none}}
+/* ---- pricing page ---- */
+.ph{text-align:center;padding:50px 20px 10px;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(30px);filter:blur(10px)}}
+.ph h1{font-size:clamp(44px,11vw,130px);font-weight:200;letter-spacing:.1em;margin:0 0 10px;padding-left:.1em;text-shadow:0 0 40px var(--dim)}
+.tag{color:var(--dim);letter-spacing:3px;font-size:12px;text-transform:uppercase;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:20px 20px 100px}
+.notice{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;width:fit-content;max-width:100%;margin:18px auto 34px;padding:10px 20px;border:1px solid var(--line);border-radius:22px;background:var(--glass);backdrop-filter:blur(12px);font-size:14px}
+.notice span{color:var(--dim)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 0 var(--fg);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--fg) 60%,transparent)}80%,100%{box-shadow:0 0 0 12px transparent}}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);border-radius:24px;padding:30px}
+.plan:hover{border-color:var(--dim);box-shadow:0 20px 60px -20px var(--line)}
+.plan .role{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--dim)}
+.plan h3{margin:6px 0 4px;font-size:24px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip2{font-size:10px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:999px;background:var(--fg);color:var(--bg)}
+.chip2.off{background:none;border:1px solid var(--line);color:var(--dim)}
+.plan .what{color:var(--dim);margin:0 0 20px}
+.price{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.price b{font-size:clamp(64px,10vw,92px);font-weight:200;line-height:1;letter-spacing:-.02em;text-shadow:0 0 40px var(--dim);font-variant-numeric:tabular-nums}
+.price span{color:var(--dim);font-size:15px}
+.plan ul{list-style:none;margin:16px 0 26px;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.plan li{padding-left:26px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:5px;border-left:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:rotate(-45deg)}
+.plan .btn.off{margin-top:auto;width:100%;text-align:center;padding:13px;border-style:dashed;color:var(--dim);cursor:not-allowed;border-radius:999px}
+.plan .btn.off:hover{transform:none;box-shadow:none}
+.free{margin-top:22px;display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--fg);border-radius:24px;padding:30px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 0 60px -10px var(--line)}
+.free h2{font-size:clamp(26px,4.5vw,40px);margin:0 0 6px}
+.free p{margin:0;color:var(--dim)}
+.sect{margin-top:70px}.sect h2{font-size:clamp(26px,5vw,44px)}
+.cmp{margin-top:0}
+footer a{color:inherit}
+/* ---- cool layer (shared by home, pricing and update log): grain, shine, glow ring, reveal, tilt ---- */
+@property --ring{syntax:'<angle>';inherits:false;initial-value:0deg}
+body::after{content:"";position:fixed;inset:-50%;z-index:40;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.4s steps(6) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+h2 b,.ph h1 b{background:linear-gradient(110deg,var(--fg) 38%,color-mix(in srgb,var(--fg) 30%,transparent) 50%,var(--fg) 62%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-200% 0}}
+.btn.big{position:relative;isolation:isolate}
+.btn.big::after{content:"";position:absolute;inset:-3px;border-radius:inherit;z-index:-1;background:conic-gradient(from var(--ring),transparent 0 55%,var(--fg) 72%,transparent 88%);filter:blur(7px);opacity:.85;animation:ring 3.2s linear infinite;pointer-events:none}
+@keyframes ring{to{--ring:360deg}}
+.rv{opacity:0;translate:0 34px;filter:blur(8px);transition:opacity .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),translate .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),filter .9s ease var(--d,0s)}
+.rv.rv-on{opacity:1;translate:none;filter:none}
+.tilt{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s;transform-style:preserve-3d}
+@media(prefers-reduced-motion:reduce){body::after,h2 b,.ph h1 b,.btn.big::after{animation:none}.rv{opacity:1;translate:none;filter:none;transition:none}}
+
+/* ---- line icons (same set as the chat) instead of emoji ---- */
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.14em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fc i{display:grid!important;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bubble);font-size:22px!important;margin-bottom:14px!important;transition:background .25s,color .25s,transform .25s}
+.fc:hover i{background:var(--fg);color:var(--bg);transform:rotate(-6deg) scale(1.06)}
+.dock button{display:grid;place-items:center;font-size:16px}
+.mopt i .ico{font-size:16px}.btn .ico{margin-right:6px}a .ico.x{margin-left:4px;font-size:.9em}
+/* ---- page ---- */
+.doc{max-width:760px;margin:0 auto}
+.doc .box{margin-top:14px;border-radius:22px;padding:26px 28px}
+.doc h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:19px}
+.doc h3 i{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--bubble);font-style:normal;font-size:18px;flex:none}
+.doc p,.doc li{color:color-mix(in srgb,var(--fg) 82%,transparent)}
+.doc p{margin:0 0 10px}.doc p:last-child{margin:0}
+.doc ul{margin:0 0 10px;padding-left:20px}.doc li{margin:4px 0}
+.date{text-align:center;color:var(--dim);font-size:13px;letter-spacing:1px;margin:0 0 20px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}
+.toc a{font-size:12px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--glass)}
+.toc a:hover{color:var(--fg);border-color:var(--fg)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas><div id="glow"></div><div id="bar"></div>
+<nav>
+  <a class="logo" data-p="/"><b>NEO</b>X<b>AI</b></a><span class="sp"></span>
+  <a class="l" data-p="/">Home</a><a class="l" data-p="/new">Updates</a><a class="l" data-p="/pricing">Pricing</a><a class="l" data-p="/tools">Tools</a><a class="l" data-p="/help">Help</a>
+  <a class="btn magnet" data-p="/chat">Try our AI</a>
+</nav>
+<main>
+  <div class="ph"><h1><b>TERMS</b></h1><p class="tag">The rules for using NeoXAI</p></div>
+  <div class="wrap doc">
+    <p class="date">Last updated 4 December 2026</p>
+    <nav class="toc" aria-label="Sections"><a href="#t1">The service</a><a href="#t2">Accounts</a><a href="#t3">Fair use</a><a href="#t4">AI answers</a><a href="#t5">Your content</a><a href="#t6">Changes</a></nav>
+
+    <section class="box" id="t1"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>The service</h3>
+      <p>NeoXAI is a maths and coding tutor chat at chat.neoxai.website, made by Johnny Jiang. By using it you agree to these terms. If you don’t agree, please don’t use NeoXAI.</p>
+      <p>Chatting on the website is free. The API plans on the pricing page are not for sale yet; if they go on sale, they will come with their own terms.</p></section>
+
+    <section class="box" id="t2"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Accounts</h3>
+      <p>You can use NeoXAI without an account. If you sign in with Google or email:</p>
+      <ul><li>keep your sign-in details safe, and don’t share your account;</li><li>you are responsible for what is done with your account;</li><li>if you are under the age where you may make an account on your own where you live, ask a parent or guardian first.</li></ul></section>
+
+    <section class="box" id="t3"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Fair use</h3>
+      <p>Please use NeoXAI to learn, build and explore. Don’t use it to:</p>
+      <ul><li>break the law or help someone else break it;</li><li>harass, threaten or harm anyone, or create content that does;</li><li>cheat where it isn’t allowed, such as during a test or exam;</li><li>attack, overload or try to break into the service, or scrape it automatically;</li><li>get around limits, or pretend to be NeoXAI or someone else.</li></ul>
+      <p>We may limit or block use that breaks these rules.</p></section>
+
+    <section class="box" id="t4"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></i>AI answers</h3>
+      <p>NeoXAI’s answers are written by AI. They can be wrong, incomplete or out of date, even when they sound sure. Check important answers, especially for homework you hand in, code you run, and anything to do with health, money or safety.</p>
+      <p>NeoXAI is a learning tool, not professional advice.</p></section>
+
+    <section class="box" id="t5"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></i>Your content</h3>
+      <p>What you type or upload stays yours. You let NeoXAI use it to answer you and, if you are signed in, to store and sync your chats. How that works is explained in the <a href="/privacy">privacy policy</a>.</p>
+      <p>Only upload things you have the right to share. You may use the answers you get as you like, but you are responsible for how you use them.</p></section>
+
+    <section class="box" id="t6"><h3><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></i>Changes and availability</h3>
+      <p>NeoXAI is provided as it is, and it may change. Models can be added, renamed or retired (Neo-1.0 Asteroid and Galaxy are available until 23 December), and features can change or stop. We try to keep it running, but can’t promise it will always be available or free of errors.</p>
+      <p>As far as the law allows, NeoXAI is not responsible for losses that come from using it or from relying on its answers.</p>
+      <p>When these terms change, we update this page and the date at the top. Using NeoXAI after a change means you accept the new terms.</p></section>
+  </div>
+</main>
+<footer>NEOXAI · <a href="/help">HELP</a> · <a href="/terms">TERMS</a> · <a href="/privacy">PRIVACY</a></footer>
+<div class="dock" id="themes" role="group" aria-label="Theme"><button data-t="neo" title="Neo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><button data-t="light" title="Light"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-t="space" title="Space"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></button><button data-t="kawaii" title="Kawaii"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 7 10 4 12 3c2 1 2 4 0 6.5M14.5 12c2.5-2 5.5-2 6.5 0-1 2-4 2-6.5 0M12 14.5c2 2.5 2 5.5 0 6.5-2-1-2-4 0-6.5M9.5 12C7 14 4 14 3 12c1-2 4-2 6.5 0"/></svg></button><button data-t="nothing" title="Nothing"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></button></div><script>
+const $=id=>document.getElementById(id),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* theme shared with the chat page */
+const PRESET={neo:['#000000','#ffffff'],light:['#ffffff','#000000'],space:['#04040f','#e8eeff'],kawaii:['#ffdcee','#7a2e5c'],nothing:['#f3f3f3','#111111']};
+let th={theme:'neo',emoji:'🔥🐱🚀',color:'#1a1a2e'};try{th={...th,...JSON.parse(localStorage.getItem('neoxai-theme')||'{}')}}catch(e){}
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lum=h=>{const[r,g,b]=hex2rgb(h);return(.299*r+.587*g+.114*b)/255};
+let[BG,FG]=PRESET[th.theme]||[th.color,lum(th.color)>.55?'#000000':'#ffffff'];
+document.documentElement.style.setProperty('--bg',BG);document.documentElement.style.setProperty('--fg',FG);
+let rgb=hex2rgb(FG);const ink=a=>`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+
+
+let pull=0,mx=-999,my=-999,t=0;
+addEventListener('scroll',()=>{$('bar').style.width=(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)+'%'},{passive:true});
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;$('glow').style.transform=`translate(${mx}px,${my}px)`;
+  document.querySelectorAll('.btn,.magnet').forEach(b=>{const r=b.getBoundingClientRect(),dx=mx-(r.left+r.width/2),dy=my-(r.top+r.height/2),d=Math.hypot(dx,dy);b.style.transform=d<110&&!calm?`translate(${dx*.25}px,${dy*.25}px)`:''})});
+/* links work on the pricing subdomain too, theme dock, spotlight */
+(function(){const M={'/':'https://home.neoxai.website','/chat':'https://chat.neoxai.website','/pricing':'https://pricing.neoxai.website','/new':'https://new.neoxai.website','/help':'https://chat.neoxai.website/help','/tools':'https://chat.neoxai.website/tools'};document.querySelectorAll('[data-p]').forEach(a=>a.href=M[a.dataset.p]||a.dataset.p);
+  document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.spot');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}});
+  const mark=()=>document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===th.theme));
+  document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{const n=b.dataset.t;th.theme=n;[BG,FG]=PRESET[n];document.documentElement.style.setProperty('--bg',BG);document.documentElement.style.setProperty('--fg',FG);rgb=hex2rgb(FG);try{const o=JSON.parse(localStorage.getItem('neoxai-theme')||'{}');o.theme=n;localStorage.setItem('neoxai-theme',JSON.stringify(o))}catch(e){}init();mark()});mark()})();
+/* ---------- animated background (same as chat, with gravity from the scroll story) ---------- */
+const cv=$('bg'),g=cv.getContext('2d');let W=0,H=0,pts=[],stars=[],fl=[];
+function glyphs(s){try{return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)].map(x=>x.segment).filter(x=>x.trim())}catch(e){return Array.from(s).filter(x=>x.trim())}}
+function init(){W=cv.width=innerWidth;H=cv.height=innerHeight;const T=th.theme;
+  pts=Array.from({length:Math.min(110,Math.floor(W*H/14000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}));
+  stars=Array.from({length:260},()=>({x:(Math.random()-.5)*W*2,y:(Math.random()-.5)*H*2,z:Math.random()*W}));
+  const set=T==='kawaii'?['🌸','⭐','💖','☁️','🎀','🍓','✨','🦄']:glyphs(th.emoji);
+  fl=Array.from({length:T==='kawaii'?38:30},()=>({e:set[Math.floor(Math.random()*set.length)]||'🙂',x:Math.random()*W,y:Math.random()*H,v:.3+Math.random()*.9,sz:18+Math.random()*34,ph:Math.random()*6.3,sw:.4+Math.random()*.8}))}
+addEventListener('resize',init);
+function net(){
+  for(const p of pts){const dx=W/2-p.x,dy=H/2-p.y;p.x+=p.vx+dx*pull*.012-dy*pull*.004;p.y+=p.vy+dy*pull*.012+dx*pull*.004;
+    if(!pull&&(p.x<0||p.x>W))p.vx*=-1;if(!pull&&(p.y<0||p.y>H))p.vy*=-1;g.fillStyle=ink(.7);g.beginPath();g.arc(p.x,p.y,1.6,0,6.3);g.fill()}
+  for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){g.strokeStyle=ink(.22*(1-d/130));g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
+    const dm=Math.hypot(pts[i].x-mx,pts[i].y-my);if(dm<170){g.strokeStyle=ink(.5*(1-dm/170));g.beginPath();g.moveTo(pts[i].x,pts[i].y);g.lineTo(mx,my);g.stroke()}}
+  if(pull>.05){const r=20+pull*50+Math.sin(t*6)*3;const gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,r*3.5);gr.addColorStop(0,ink(.5*pull));gr.addColorStop(.4,ink(.1*pull));gr.addColorStop(1,ink(0));g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.strokeStyle=ink(.7*pull);g.lineWidth=1.5;g.beginPath();g.arc(W/2,H/2,r,0,6.3);g.stroke()}}
+function neo(){const hz=H*.62;g.lineWidth=1;g.strokeStyle=ink(.10);
+  for(let i=-20;i<=20;i++){g.beginPath();g.moveTo(W/2+i*18,hz);g.lineTo(W/2+i*W*.14,H);g.stroke()}
+  for(let i=0;i<14;i++){const p=((i+t*3)%14)/14,y=hz+(H-hz)*p*p;g.strokeStyle=ink(.12*p+.02);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const gr=g.createLinearGradient(0,hz-60,0,hz+20);gr.addColorStop(0,ink(0));gr.addColorStop(1,ink(.10));g.fillStyle=gr;g.fillRect(0,hz-60,W,80);net()}
+function space(){
+  const n1=g.createRadialGradient(W*.25,H*.3,0,W*.25,H*.3,W*.5);n1.addColorStop(0,'rgba(110,60,220,.28)');n1.addColorStop(1,'rgba(0,0,0,0)');
+  const n2=g.createRadialGradient(W*.8,H*.75,0,W*.8,H*.75,W*.45);n2.addColorStop(0,'rgba(0,140,255,.22)');n2.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=n1;g.fillRect(0,0,W,H);g.fillStyle=n2;g.fillRect(0,0,W,H);
+  for(const s of stars){s.z-=1.2;if(s.z<=1){s.z=W;s.x=(Math.random()-.5)*W*2;s.y=(Math.random()-.5)*H*2}
+    const k=W/s.z,x=W/2+s.x*k*.5+(mx>0?(mx-W/2)*.02:0),y=H/2+s.y*k*.5,r=Math.max(.3,(1-s.z/W)*2.4);
+    g.fillStyle=`rgba(255,255,255,${.4+.6*(1-s.z/W)})`;g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
+  const sh=(t*40)%260;if(sh<40){g.strokeStyle=`rgba(255,255,255,${1-sh/40})`;g.lineWidth=2;g.beginPath();g.moveTo(W*.7-sh*9,H*.1+sh*4);g.lineTo(W*.7-sh*9+70,H*.1+sh*4-30);g.stroke()}net()}
+function floaters(){g.textAlign='center';g.textBaseline='middle';
+  for(const f of fl){f.y-=f.v;if(f.y<-60){f.y=H+60;f.x=Math.random()*W}
+    const x=f.x+Math.sin(t*f.sw*3+f.ph)*28;g.save();g.translate(x,f.y);g.rotate(Math.sin(t*2+f.ph)*.3);g.globalAlpha=.85;g.font=f.sz+'px serif';g.fillText(f.e,0,0);g.restore()}}
+init();
+(function draw(){if(!(W>0&&H>0)){requestAnimationFrame(draw);return}
+  t+=.012;g.clearRect(0,0,W,H);const T=th.theme;
+  if(T==='space')space();else if(T==='kawaii'||T==='emoji')floaters();else neo();requestAnimationFrame(draw)})();
+/* prices count up when they scroll into view */
+(function(){const els=document.querySelectorAll('.price b[data-n]');if(calm||!('IntersectionObserver' in window))return;
+  els.forEach(b=>b.textContent='0');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const b=e.target,n=+b.dataset.n,t0=performance.now();
+    (function step(now){const p=clamp((now-t0)/1400),k=1-Math.pow(1-p,4);b.textContent=Math.round(n*k);if(p<1)requestAnimationFrame(step)})(t0)}),{threshold:.4});
+  els.forEach(b=>io.observe(b))})();
+</script>
+<script>
+/* ---- cool layer: sections slide in as you scroll, cards tilt toward the pointer ---- */
+(function(){
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const SKIP='nav,footer,.dock,.ph,.hero,.pin,#mass,.stick';
+  if(!still&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rv-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.06});
+    document.querySelectorAll('section.s > *, .plans > *, .rgrid > *, .upd, .final, .faq details, .cmp, .free, .notice').forEach(el=>{
+      if(el.closest(SKIP)||el.parentElement.closest('.rv')||el.classList.contains('rv')) return;
+      const sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv')).length;
+      el.style.setProperty('--d',(Math.min(sib,5)*.08)+'s'); el.classList.add('rv'); io.observe(el)});
+  }
+  if(!still&&matchMedia('(hover:hover)').matches){
+    document.querySelectorAll('.fc,.plan,.box.tm').forEach(el=>{el.classList.add('tilt');
+      el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        el.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg) translateY(-4px)`});
+      el.addEventListener('pointerleave',()=>{el.style.transform=''})});
+  }
+})();
+</script>
+</body>
+</html>

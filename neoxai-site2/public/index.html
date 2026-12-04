@@ -1885,7 +1885,10 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   pq.oninput=()=>{pi=0;pRender()};
   pq.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();pi=Math.min(items.length-1,pi+1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='ArrowUp'){e.preventDefault();pi=Math.max(0,pi-1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();run(pi)}};
   const openPal=()=>{pq.value='';pi=0;pRender();pd.showModal();pq.focus()};
-  const MM=[['home','Home',()=>location.href='https://home.neoxai.website'],['card','Pricing',()=>location.href='https://pricing.neoxai.website'],['brush','Themes',()=>tdlg.showModal()],['book','Question notebook',()=>openLab('nb')],['graph','Graph Lab',()=>openLab('gl')],['calc','Calculator and formulas',()=>openCalc('c')],['atom','Periodic table',()=>window.nxOpenPeriodic()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['command','Command palette',()=>openPal()],['flame','Study streak',()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4500)}]];
+  const showStreak=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4500)};
+  // The study tools live on their own page (/tools); its cards come back here as /?tool=name
+  window.nxTool=n=>{const f={graph:()=>openLab('gl'),notebook:()=>openLab('nb'),calc:()=>openCalc('c'),formulas:()=>openCalc('f'),periodic:()=>window.nxOpenPeriodic(),palette:()=>openPal(),themes:()=>tdlg.showModal(),streak:showStreak}[n];if(f)f();return !!f};
+  const MM=[['wrench','Tools',()=>location.href='/tools'],['brush','Themes',()=>tdlg.showModal()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['bulb','Help',()=>location.href='/help']];
   MM.forEach(m=>{const b=E('button','pmi');b.append(nxIcon(m[0]),E('span','',m[1]));m=[m[1],m[2]];b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
   more.onclick=e=>{e.stopPropagation();mm.classList.toggle('open')};document.addEventListener('click',e=>{if(!mm.contains(e.target))mm.classList.remove('open')});
   bk.onclick=openPal;bs.onclick=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4000)};
@@ -2373,7 +2376,7 @@ window.nxOpenPeriodic=function(s){
   const KEYS=[['Enter','Send your message'],['Shift + Enter','New line'],['/','Show every command'],['Ctrl/⌘ + K','Command palette'],['Esc','Close menus and panels'],['?','Show these shortcuts']];
   kd.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">Keyboard shortcuts</h3><button class="btn still" aria-label="Close">'+ICo('x')+'</button></div>'+KEYS.map(([k,d])=>'<div class="kk"><span>'+d+'</span><kbd>'+k+'</kbd></div>').join('');
   kd.querySelector('button').onclick=()=>kd.close(); kd.addEventListener('click',e=>{ if(e.target===kd) kd.close(); });
-  pmAdd('nxmenu','keyboard','Keyboard shortcuts',()=>kd.showModal());
+  window.nxOpenKeys=()=>kd.showModal();   // opened from the Tools page (/?tool=keys) or with ?
   addEventListener('keydown',e=>{ if(e.key!=='?'||e.metaKey||e.ctrlKey) return; const a=document.activeElement;
     if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)||document.querySelector('dialog[open]')) return; e.preventDefault(); kd.showModal(); });
 
@@ -2671,6 +2674,14 @@ window.nxOpenPeriodic=function(s){
     if(c.required&&!session) setTimeout(()=>openAuth('Sign in to start chatting with NeoXAI.'),400); }
   window.nxAuthStart=start;   // also used for testing
   fetch('/api/auth-config').then(r=>r.ok?r.json():null).then(start).catch(()=>{});
+})();
+</script>
+<script>
+/* Open a tool straight from a link, e.g. /?tool=graph. The Tools page (/tools) uses these. */
+(function(){
+  const t=new URLSearchParams(location.search).get('tool'); if(!t) return;
+  try{ window.history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+  setTimeout(()=>{ if(t==='keys'&&window.nxOpenKeys) window.nxOpenKeys(); else if(window.nxTool) window.nxTool(t); },350);
 })();
 </script>
 </body>
