@@ -475,6 +475,7 @@ body.nx-listening #nxplus{animation:nxPulse 1.2s infinite}
 #nxauth .au-lead{margin:4px 0 12px;font-size:14px;color:var(--dim)}
 .au-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:11px 14px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:box-shadow .2s}
 .au-google:hover{box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.au-gbtn{display:flex;justify-content:center;min-height:44px;margin-top:12px;color-scheme:light}
 .au-or{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--dim);font-size:12px}.au-or::before,.au-or::after{content:"";flex:1;border-top:1px solid var(--line)}
 .au-form label{margin:12px 0 6px}
 .au-hint{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
@@ -2490,7 +2491,7 @@ window.nxOpenPeriodic=function(s){
     const T={in:'Sign in',up:'Create your account',reset:'Reset your password',newpw:'Choose a new password'}[mode];
     d.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">'+T+'</h3><button class="btn still au-x" aria-label="Close">'+ICo('x')+'</button></div>'
       +(msg?'<p class="au-lead"></p>':'')
-      +(mode==='in'||mode==='up'?'<button class="au-google" type="button">'+GOOGLE+'<span>Continue with Google</span></button><div class="au-or"><span>or use your email</span></div>':'')
+      +(mode==='in'||mode==='up'?'<div class="au-gbtn"><button class="au-google" type="button">'+GOOGLE+'<span>Continue with Google</span></button></div><div class="au-or"><span>or use your email</span></div>':'')
       +'<form class="au-form" novalidate>'
       +(mode==='up'?'<label for="au-name">Name</label><input class="nxi2" id="au-name" autocomplete="name" maxlength="60">':'')
       +(mode!=='newpw'?'<label for="au-email">Email</label><input class="nxi2" id="au-email" type="email" autocomplete="email" required>':'')
@@ -2504,15 +2505,42 @@ window.nxOpenPeriodic=function(s){
     if(msg) d.querySelector('.au-lead').textContent=msg;
     d.querySelector('.au-x').onclick=()=>d.close();
     d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; view(); });
-    const g=d.querySelector('.au-google'); if(g) g.onclick=google;
+    const g=d.querySelector('.au-google'); if(g){ g.onclick=google; gsiButton(d.querySelector('.au-gbtn')); }
     d.querySelector('.au-form').onsubmit=e=>{ e.preventDefault(); submit(); };
     const first=d.querySelector('input'); if(first) setTimeout(()=>first.focus(),30); }
   const say=(t,ok)=>{ const m=d.querySelector('.au-msg'); if(m){ m.textContent=t; m.classList.toggle('ok',!!ok); } };
   const busyBtn=on=>{ const b=d.querySelector('.au-go'); if(b){ b.disabled=on; b.classList.toggle('au-busy',on); } };
   const here=()=>location.origin+location.pathname;
+  // Fallback: the redirect through Supabase (Google then names the supabase.co address)
   async function google(){ if(!sb) return; say('Opening Google…',true);
     const { error }=await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:here() } });
     if(error) say(nice(error)); }
+  /* Google's own sign-in button (Google Identity Services). Google signs the user in
+     in a popup for this site and hands back a signed ID token, which Supabase checks.
+     Nobody passes through the supabase.co address, so Google names this site instead.
+     If Google's script cannot load, the plain button above keeps working. */
+  const GOOGLE_CLIENT_ID='811001862239-mko1epgfp6vdfoe6q8pa5bkd5vuafivu.apps.googleusercontent.com';
+  let gsiLib=null, gsiNonce=null;
+  const loadGsi=()=>gsiLib||(gsiLib=window.google&&window.google.accounts&&window.google.accounts.id?Promise.resolve():new Promise((res,rej)=>{
+    const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=res; s.onerror=()=>{ gsiLib=null; rej(); }; document.head.appendChild(s); }));
+  async function gsiInit(){
+    const raw=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/[+/=]/g,'');
+    const dig=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+    const hashed=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    gsiNonce=raw;
+    window.google.accounts.id.initialize({ client_id:GOOGLE_CLIENT_ID, nonce:hashed, callback:onGoogleToken, context:'signin', itp_support:true, use_fedcm_for_button:true }); }
+  async function onGoogleToken(r){
+    if(!sb||!r||!r.credential) return;
+    say('Signing you in…',true);
+    const { error }=await sb.auth.signInWithIdToken({ provider:'google', token:r.credential, nonce:gsiNonce });
+    if(error){ say(nice(error)); await gsiInit(); const box=d.querySelector('.au-gbtn'); if(box) drawGsi(box); } }
+  function drawGsi(box){
+    const w=Math.max(200,Math.min(400,Math.round(box.clientWidth||320)));
+    const slot=E('div'); window.google.accounts.id.renderButton(slot,{ type:'standard', theme:'outline', size:'large', shape:'pill', text:mode==='up'?'signup_with':'continue_with', logo_alignment:'center', width:w });
+    box.replaceChildren(slot); }
+  async function gsiButton(box){
+    if(!box||!window.crypto||!crypto.subtle) return;
+    try{ await loadGsi(); if(!gsiNonce) await gsiInit(); if(box.isConnected) drawGsi(box); }catch(e){ /* keep the plain button */ } }
   const nice=err=>{ const m=String(err&&err.message||err||'');
     if(/invalid login/i.test(m)) return 'That email and password do not match. Check them, or reset your password.';
     if(/not confirmed/i.test(m)) return 'Please confirm your email first. We sent you a link when you signed up.';
