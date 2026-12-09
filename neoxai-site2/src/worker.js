@@ -297,15 +297,15 @@ function searchQuery(t) {
   let q = ' ' + String(t || '').replace(/https?:\/\/\S+/g, ' ') + ' ';
   q = q.replace(/\b(in|with|using)\s+(one|two|three|four|five|\d+)\s+(lines?|sentences?|bullets?|bullet points?|words?|paragraphs?)\b[^.?!]*/gi, ' ')
     .replace(/[.?!]\s*(answer|reply|keep it|make it|be|use|give|include|name|cite|list|format|write)\b[^.?!]*(lines?|sentences?|bullets?|words?|short|brief|sources?|links?|table)[^.?!]*[.?!]?/gi, ' ')
-    .replace(/\b(one|two|three|four|five|\d+)\s+(lines?|sentences?|bullets?|bullet points?)\b/gi, ' ')
+    .replace(/\b(one|two|three|four|five|\d+)\s+(lines?|sentences?|bullets?|bullet points?)(\s+each)?\b/gi, ' ').replace(/\beach\s*(?=[.?!]|$)/gi, ' ')
     .replace(/\b(name|cite|give|include|list|with)\s+(the\s+)?(sources?|links?|urls?)\b/gi, ' ')
     .replace(/\b(please|pls|plz|can you|could you|would you|will you|i want to know|i'd like to know|tell me|let me know|show me|give me|find( me)?|search( the)?( web| internet| online)?( for)?|look ?up|google|on the (web|internet)|online|real quick|quickly|briefly|for me|hey|hi|neo(xai)?)\b/gi, ' ')
-    .replace(/([.?!])\s*(answer|reply|respond|keep it|make it)\b[^.?!]*$/i, '$1').replace(/\s+[,.;:]+(?=\s|$)/g, '')
+    .replace(/([.?!])\s*(answer|reply|respond|keep it|make it)\b.*$/i, '$1').replace(/\s+[,.;:]+(?=\s|$)/g, '')
     .replace(/^[\s:,\-–—]+|[\s:,\-–—]+$/g, '').replace(/\s*[:]\s*/g, ' ').replace(/\s+/g, ' ').trim();
   return q;
 }
 // A news question with no particular subject, like "what's the news today?" or "latest headlines".
-const GENERIC_NEWS = q => { const rest = q.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\b(what|whats|what's|is|are|the|a|an|any|some|of|in|on|for|to|me|about|today|todays|tonight|right|now|this|morning|week|latest|newest|recent|current|top|biggest|main|major|important|big|breaking|news|headlines?|stories|story|happening|happened|going|world|global|daily|there|s|that|was|were)\b/g, ' ').trim();
+const GENERIC_NEWS = q => { const rest = q.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\b(what|whats|what's|is|are|the|a|an|any|some|of|in|on|for|to|me|about|today|todays|tonight|right|now|this|morning|week|latest|newest|recent|current|top|biggest|main|major|important|big|breaking|news|headlines?|stories|story|happening|happened|going|world|global|daily|there|s|that|was|were|each|one|line)\b/g, ' ').trim();
   return /\b(news|headlines?|happening|stories)\b/i.test(q) && !rest; };
 const plainText = h => decodeHtml(String(h || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 async function webSearch(q, env, newsy, opt = {}) {
