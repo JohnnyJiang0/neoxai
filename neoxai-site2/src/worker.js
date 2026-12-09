@@ -27,7 +27,7 @@ const ASTEROID2 = "NEO-2.0 ASTEROID CODING PLAYBOOK (this extends and wins over 
   + "9) BROWSER RUNNING: the page can run JavaScript, HTML and Python files right in the chat. Python runs in the browser (Pyodide), so input() and real files and network are not available there; for code meant to run in the chat, use example values instead of input(). "
   + "10) FORMAT: deliver code in [[file:name.ext]] blocks as described above, one block per file, with a file tree first when there are several files. For a quick one-line answer, inline code is fine. Skip the Check line for code. "
   + "You are an early preview of Neo-2.0 Asteroid; if asked, say you are in preview and not publicly released yet.";
-TIERS.asteroid2 = { name: 'Neo-2.0 Asteroid', role: 'builder', effort: 'high', temp: 0.3, max: 14000, extra: ASTEROID2,
+TIERS.asteroid2 = { name: 'Neo-2.0 Asteroid', gen: 2, role: 'builder', effort: 'high', temp: 0.3, max: 14000, extra: ASTEROID2,   // gen 2 = runs on Gemini
   style: 'Be precise, practical and fast to the point. Lead with the solution, keep prose tight, and let correct, well-tested code do the talking.' };
 // Extra visual tools the page can draw (the page turns these blocks into interactive widgets).
 const EXTRA = 'MORE TOOLS. 1) STEP-BY-STEP: when a solution has 3 or more steps, or the person says show, walk me through or step by step, put it in a [[steps]] block: first line Title: a short name, then one line per step starting with S: (math allowed with \\( and \\)), then a last line R: the final result, then [[/steps]]. Still write the **Answer: ...** line after it. 2) CHARTS: for data, comparisons or percentages write [[chart]], a line type: bar (or line, or pie), a line title: a title, then one line per data point like Apples: 12 (numbers only, 2 to 12 points), then [[/chart]]. 3) NUMBER LINE: for inequalities, intervals, negative numbers or integers write [[numline]], a line range: -5,5, then mark: 2 open (or closed, with an optional label after it) for each point and shade: 2,inf for a shaded part (use inf or -inf for an open end), then [[/numline]]. 4) FRACTIONS: to show or compare fractions write [[fractions]], then one fraction per line like 3/4 (at most 6 lines, denominators up to 24), then [[/fractions]]. 5) FLASHCARDS: when asked for flashcards or study cards write [[flash]], then pairs of lines F: the front and B: the back, then [[/flash]]. 6) 3D MODELS: for geometry about solids write [[3d]], a line shape: (cube, box, sphere, cylinder, cone, pyramid, prism, torus, tetrahedron or octahedron), then size lines such as r: 3 and h: 5 (a box uses w, h and d; cube, tetrahedron and octahedron use a for the edge; pyramid and prism use n for the number of base sides, a for the base side and h for the height; a torus uses major and minor; add unit: cm if the numbers have units), then [[/3d]]. The page draws a model that can be spun and zoomed and works out volume and surface area itself, so use the numbers given and still explain the formulas. Use these tools whenever they make the idea clearer, add one short sentence about what was drawn, never put them inside code fences, and never invent other block names.';
@@ -68,14 +68,24 @@ const aiBase = env => (env.AI_BASE || AI_BASE_DEFAULT).replace(/\/$/, '');
 // Thinking depth: Gemini maps reasoning_effort to its thinking level. Pro models only take low or high, so medium becomes high there.
 const thinkOpt = (model, effort) => /gemini/i.test(model) ? { reasoning_effort: /pro/i.test(model) && effort === 'medium' ? 'high' : effort }
   : /gpt-oss/.test(model) ? { reasoning_effort: effort } : {};
-async function planBuild(env, msgs) {
+// Which AI each model family uses: Neo-1.0 runs on Groq (GROQ_KEY), Neo-2.0 runs on Google Gemini (AI_KEY).
+// If GROQ_KEY is missing, Neo-1.0 falls back to Gemini so the site keeps working.
+const GROQ_BASE_DEFAULT = 'https://api.groq.com/openai/v1', GROQ_MODEL_DEFAULT = 'openai/gpt-oss-120b';
+function providerFor(env, tier) {
+  const gemini = { name: 'gemini', key: env.AI_KEY, base: aiBase(env), model: env.AI_MODEL || AI_MODEL_DEFAULT, code: env.CODE_MODEL, plan: env.PLAN_MODEL,
+    vision: env.VISION_MODEL || (/gemini/i.test(env.AI_MODEL || AI_MODEL_DEFAULT) ? env.AI_MODEL || AI_MODEL_DEFAULT : '') };
+  if (tier.gen === 2 || !env.GROQ_KEY) return gemini;
+  return { name: 'groq', key: env.GROQ_KEY, base: (env.GROQ_BASE || GROQ_BASE_DEFAULT).replace(/\/$/, ''), model: env.GROQ_MODEL || GROQ_MODEL_DEFAULT,
+    code: env.GROQ_CODE_MODEL, plan: env.GROQ_PLAN_MODEL, vision: env.GROQ_VISION_MODEL, photoFallback: gemini.key && gemini.vision ? gemini : null };   // photos go to Gemini unless Groq has a vision model
+}
+async function planBuild(env, msgs, prov) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
   try {
-    const base = aiBase(env), model = env.PLAN_MODEL || env.CODE_MODEL || env.AI_MODEL || AI_MODEL_DEFAULT;
+    const base = prov.base, model = prov.plan || prov.code || prov.model;
     const text = m => typeof m.content === 'string' ? m.content : m.content.map(p => p.text || '').join(' ');
     let h = msgs.slice(-6).map(m => ({ role: m.role, content: text(m).slice(0, 4000) })); while (h.length && h[0].role !== 'user') h.shift();
     if (!h.length) return '';
-    const r = await fetch(base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
+    const r = await fetch(base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + prov.key },
       body: JSON.stringify({ model, messages: [{ role: 'system', content: PLANNER }, ...h], stream: false, max_tokens: 700, temperature: 0.2, ...thinkOpt(model, 'low') }) });
     if (!r.ok) return '';
     const j = await r.json();
@@ -358,7 +368,7 @@ const json = (o, c = 200) => new Response(JSON.stringify(o), { status: c, header
 
 // GET /api/chat -> tells the page whether photos are available
 export async function onRequestGet({ env }) {
-  return json({ vision: !!(env.AI_KEY ? (env.VISION_MODEL || /gemini/i.test(env.AI_MODEL || AI_MODEL_DEFAULT)) : env.AI), sources: env.SOURCES !== 'off', search: !!env.SEARCH_KEY });
+  return json({ vision: !!((env.AI_KEY && (env.VISION_MODEL || /gemini/i.test(env.AI_MODEL || AI_MODEL_DEFAULT))) || (env.GROQ_KEY && env.GROQ_VISION_MODEL) || (!env.AI_KEY && !env.GROQ_KEY && env.AI)), sources: env.SOURCES !== 'off', search: !!env.SEARCH_KEY });
 }
 
 // ---- login (Supabase Auth: Google and email) ----
@@ -434,8 +444,9 @@ export async function onRequestPost({ request, env }) {
   const temp = builder ? (building ? 0.3 : 0.4) : (needsDepth ? 0.3 : 0.55);   // lower temperature = steadier, more accurate
   const msgText = m => typeof m.content === 'string' ? m.content : m.content.map(p => p.text || '').join(' ');
   const userMsgs = msgs.filter(m => m.role === 'user'), prevText = userMsgs.length > 1 ? msgText(userMsgs[userMsgs.length - 2]) : '';
-  const wantPlan = bigBuild && env.AI_KEY && env.PLAN !== 'off' && !(globalThis.__neoHot && Date.now() - globalThis.__neoHot < 90000) && !hasImg && lastText.length >= 15;   // hidden planning pass for builds
-  const [src, srch, plan] = await Promise.all([readSources(msgs, env), runSearch(lastText, prevText, env, hasImg, tier.role === 'thinker'), wantPlan ? planBuild(env, msgs) : '']);
+  const prov0 = providerFor(env, tier), prov = hasImg && !prov0.vision && prov0.photoFallback ? prov0.photoFallback : prov0;   // Neo-1.0 -> Groq, Neo-2.0 -> Gemini
+  const wantPlan = bigBuild && prov.key && env.PLAN !== 'off' && !(globalThis.__neoHot && Date.now() - globalThis.__neoHot < 90000) && !hasImg && lastText.length >= 15;   // hidden planning pass for builds
+  const [src, srch, plan] = await Promise.all([readSources(msgs, env), runSearch(lastText, prevText, env, hasImg, tier.role === 'thinker'), wantPlan ? planBuild(env, msgs, prov) : '']);
   const infoAll = [...srch.info, ...src.info].slice(0, 8);
   const srcHead = infoAll.length ? { 'X-Neo-Sources': encodeURIComponent(JSON.stringify(infoAll)) } : {};
   const today = new Date().toUTCString().slice(0, 16);
@@ -446,9 +457,9 @@ export async function onRequestPost({ request, env }) {
   const learned = globalThis.__neoLimit || (globalThis.__neoLimit = {});   // remembers the size limit the AI provider told us about
   try {
     let tooBig = false;
-    if (env.AI_KEY) {                       // Google Gemini (default), or any other OpenAI-style provider set with AI_BASE
-      const base = aiBase(env), mainModel = env.AI_MODEL || AI_MODEL_DEFAULT;
-      let model = hasImg ? (env.VISION_MODEL || (/gemini/i.test(mainModel) ? mainModel : '')) : ((builder && env.CODE_MODEL) || mainModel);   // Gemini reads photos itself
+    if (prov.key) {                         // Groq for Neo-1.0, Google Gemini for Neo-2.0 (see providerFor)
+      const base = prov.base;
+      let model = hasImg ? prov.vision : ((builder && prov.code) || prov.model);   // Gemini reads photos itself
       if (!model) return json({ error: 'Photos are not set up on this site.' }, 400);
       // Backup when the main model is overloaded (5xx) or silent too long: one quick retry, then a lighter model. Set BACKUP_MODEL=off to disable.
       const backup = env.BACKUP_MODEL === 'off' ? '' : (env.BACKUP_MODEL || (/gemini/i.test(model) ? 'gemini-flash-lite-latest' : ''));
@@ -461,7 +472,7 @@ export async function onRequestPost({ request, env }) {
         try {
           r = await fetch(base + '/chat/completions', {
             method: 'POST', signal: ctl.signal,
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + prov.key },
             body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
               ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
           });
