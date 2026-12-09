@@ -589,7 +589,8 @@ export async function onRequestPost({ request, env }) {
       const backup = env.BACKUP_MODEL === 'off' ? '' : prov.name === 'groq' ? (env.GROQ_BACKUP_MODEL || (hasImg ? '' : 'openai/gpt-oss-20b')) : (env.BACKUP_MODEL || (/gemini/i.test(model) ? 'gemini-flash-lite-latest' : ''));   // Groq counts its daily quota per model, so a second model still has room
       // Last resort for Neo-1.0: when Groq is out of quota or down, answer with Gemini instead of showing "busy". Set CROSS_FALLBACK=off to disable.
       const alt = prov.name === 'groq' && env.AI_KEY && env.CROSS_FALLBACK !== 'off' ? { base: aiBase(env), key: env.AI_KEY, model: env.AI_MODEL || AI_MODEL_DEFAULT } : null;
-      const toAlt = () => { if (!alt || onAlt) return false; onAlt = true; onBackup = true; base = alt.base; key = alt.key; model = alt.model; think = true; return true; };
+      const toAlt = () => { if (!alt) return false; if (onAlt) { if (model === 'gemini-flash-lite-latest' || !/gemini/i.test(model)) return false; model = 'gemini-flash-lite-latest'; think = true; return true; }   // second step: Gemini's lighter model has its own quota
+        onAlt = true; onBackup = true; base = alt.base; key = alt.key; model = alt.model; think = true; return true; };
       const waitMs = (Number(env.AI_TIMEOUT) || (maxMode ? 60 : { low: 20, medium: 30, high: 45 }[effort] || 30)) * 1000;   // how long the main model may think before it starts answering; deeper effort gets longer
       const lim0 = learned[model] || Number(env.TPM_LIMIT) || 0;
       let plan = lim0 ? fit(full, compact, msgs, lim0, maxTok) : { sys: full, msgs, maxTok };
