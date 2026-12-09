@@ -1372,6 +1372,7 @@ function inl(p,t){ t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(x=>{ if(!x) return
   else if(/^`[^`]+`$/.test(x)){ const n=document.createElement('code'); n.textContent=x.slice(1,-1); p.appendChild(n); }
   else x.split(MRE).forEach((y,i)=>{ if(!y) return; if(i%2) p.appendChild(mathNode(y.startsWith('\\(')?y.slice(2,-2):y.slice(1,-1),false)); else p.appendChild(document.createTextNode(y)); }); }); }
 function md(el,s){
+  s=String(s).replace(/\s?【[^】\n]{0,40}】/g,'');   // drop raw citation tags some models add, like 【1†L1-L4】
   const MQ=[],CQ=[]; s=s.replace(/```([\w+#.-]*)[^\n]*\n([\s\S]*?)(```|$)/g,(m,l,c)=>{ CQ.push([l,c.replace(/\n$/,'')]); return '\n§K'+(CQ.length-1)+'§\n'; }).replace(/```\w*/g,'').replace(/\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g,(m,a,b)=>{ MQ.push((a!==undefined?a:b).trim()); return '\n§D'+(MQ.length-1)+'§\n'; });
   const L=s.split('\n'); let i=0;
   const blk=(cls,fn)=>{ const d=document.createElement('div'); d.className=cls; fn(d); el.appendChild(d); };
