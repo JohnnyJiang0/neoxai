@@ -130,6 +130,17 @@ table.xt{border-collapse:collapse;font-size:13px;min-width:100%}
 .meff-row button.on{background:var(--fg);color:var(--bg);font-weight:700}
 .meff p{margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.4}
 #mname .meffl{color:var(--dim);font-weight:500}
+.msg.nxusage{width:min(440px,88%)}
+.nxusage .uh{font-weight:800;font-size:15px}
+.urow{margin-top:14px}
+.urow .ut{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:7px}
+.urow .ut span{color:var(--dim)}
+.ubar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.ubar i{display:block;height:100%;background:var(--fg);border-radius:99px;transition:width .4s}
+.ubar i.warn{background:#f5a524}
+.ubar i.full{background:#f55}
+.urow .us{font-size:12px;color:var(--dim);margin-top:6px}
+.ufoot{font-size:12px;color:var(--dim);margin-top:14px;padding-top:10px;border-top:1px solid var(--line);line-height:1.45}
 @media(max-width:520px){.bar{flex-wrap:wrap}.bar textarea{flex:1 1 100%;order:-1}.mwrap{margin-left:auto}}
 /* smooth corners */
 .btn{border-radius:12px}
@@ -764,7 +775,7 @@ let dl=null,imgCaps=null,deepNext=false,ctl=null; sample=true;
 fetch('/api/chat').then(r=>r.json()).then(i=>{ if(i&&i.vision){ imgCaps={maxCount:3,maxInputBytes:20e6}; $('pick').accept='image/*'; $('attach').hidden=false; } }).catch(()=>{});
 async function ask(msgs,onText,opts){
   const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast),effort:eff})});
-  if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; throw er; }
+  if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; er.usageLimit=j.usageLimit||null; throw er; }
   try{ const sh=res.headers.get('X-Neo-Sources'); if(sh){ const si=JSON.parse(decodeURIComponent(sh)), sq=si.find(x=>x.search), pg=si.filter(x=>!x.search), ok=pg.filter(x=>x.ok).map(x=>x.host), bad=pg.filter(x=>!x.ok).map(x=>x.host);
     note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },7000); } }catch(e){}
   const rd=res.body.getReader(),dec=new TextDecoder(); let buf='',out='';
@@ -780,6 +791,26 @@ function add(role,text,imgs){ const h=$('hero'); if(h) h.remove();
   if(imgs&&imgs.length) d.appendChild(document.createElement('br'));
   d.appendChild(document.createTextNode(text));
   chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d; }
+// /usage: a card with this person's Neo-2.0 usage for today and this week (display only, never saved or sent to the AI).
+async function showUsage(){
+  const b=add('bot',''); b.classList.add('nxusage');
+  if(!/2$/.test(mid)){ render(b,'**/usage** is only available on Neo-2.0 models. Switch to Neo-2.0 Asteroid or Neo-2.0 Galaxy in the model menu to see your usage limits.'); return; }
+  b.textContent='Checking your usage…';
+  let j=null; try{ const r=await fetch('/api/usage',{headers:{...(window.nxAuthHeader?window.nxAuthHeader():{})}}); j=await r.json(); }catch(e){}
+  if(!j||!j.enabled){ b.textContent='Usage limits are not switched on right now.'; return; }
+  const K=n=>n>=1e6?(n/1e6).toFixed(n%1e6?2:0).replace(/\.?0+$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+  const when=t=>{ const ms=t-Date.now(); if(ms<864e5){ const h=Math.floor(ms/36e5),m=Math.max(1,Math.ceil(ms%36e5/6e4)); return 'Resets in '+(h?h+' hr ':'')+m+' min'; }
+    return 'Resets '+new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}); };
+  b.textContent=''; const h=document.createElement('div'); h.className='uh'; h.textContent='Neo-2.0 usage'; b.appendChild(h);
+  for(const [k,label] of [['day','Today'],['week','This week']]){ const u=j[k], pct=Math.min(100,Math.round(u.used/u.limit*100));
+    const row=document.createElement('div'); row.className='urow';
+    const t=document.createElement('div'); t.className='ut'; const tl=document.createElement('b'); tl.textContent=label; const tp=document.createElement('span'); tp.textContent=pct+'% used'; t.append(tl,tp);
+    const bar=document.createElement('div'); bar.className='ubar'; bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',label+' usage'); bar.setAttribute('aria-valuenow',pct); bar.setAttribute('aria-valuemin',0); bar.setAttribute('aria-valuemax',100);
+    const fill=document.createElement('i'); fill.style.width=Math.max(pct,u.used?1:0)+'%'; if(pct>=100) fill.className='full'; else if(pct>=80) fill.className='warn'; bar.appendChild(fill);
+    const s=document.createElement('div'); s.className='us'; s.textContent=K(u.used)+' of '+K(u.limit)+' tokens · '+when(u.resetsAt);
+    row.append(t,bar,s); b.appendChild(row); }
+  const f=document.createElement('div'); f.className='ufoot'; f.textContent='Counts your messages and Neo-2.0’s answers, including its hidden thinking. '+(j.signedIn?'Tracked on your account.':'Tracked for this network. Sign in to keep usage with your account.')+' Neo-1.0 models have no limit.'; b.appendChild(f);
+  chat.scrollTop=chat.scrollHeight; }
 // A divider line in the chat that says which model the conversation switched to (display only, never sent to the AI).
 function switchNote(id){ const m=MODELS.find(x=>x.id===id); if(!m) return;
   const d=document.createElement('div'); d.className='mswitch'; d.setAttribute('role','status');
@@ -826,7 +857,7 @@ async function send(text,isAuto){
     flush(); stopDots(); if(e&&e.name==='AbortError'){ const pt=noMem(part).trim(); if(pt){ render(b,pt); history.push({role:'assistant',content:pt}); addTools(b,pt); persist(); } else { history.pop(); b.remove(); } busy=false; sendBtn.disabled=!sample; $('nxstop').hidden=true; ctl=null; inp.focus(); return; }
     history.pop(); b.classList.add('err');
     if(e&&e.status===401){ inp.value=text; inp.dispatchEvent(new Event('input')); if(window.nxOpenAuth) window.nxOpenAuth('Sign in to keep chatting with NeoXAI.'); }
-    b.textContent=e&&e.status===401?'Please sign in to keep chatting. Your question is still in the box after you sign in.':e&&e.status===429?'NeoXAI is busy right now. Please try again in a moment.':e&&e.message&&e.message!=='empty'?'Something went wrong: '+e.message:'Something went wrong. Please try again.';
+    b.textContent=e&&e.usageLimit?e.message:e&&e.status===401?'Please sign in to keep chatting. Your question is still in the box after you sign in.':e&&e.status===429?'NeoXAI is busy right now. Please try again in a moment.':e&&e.message&&e.message!=='empty'?'Something went wrong: '+e.message:'Something went wrong. Please try again.';
   }
   $('nxstop').hidden=true; ctl=null;
   busy=false; sendBtn.disabled=!sample; inp.focus();
@@ -1095,6 +1126,7 @@ function solveReply(a){ if(!a) return null; const p=(a.includes('=')?a:a+'=0').s
   return 'Solving `'+a+'`\n\n'+(r.length?r.map(v=>'- x = '+v).join('\n')+'\n\nFound numerically between -100 and 100, so decimals are rounded.':'No real solutions found between -100 and 100.')+'\n\n[[graph]]\n'+e+(near?'\npoints: '+near:'')+'\n[[/graph]]'; }
 function auto(t){ const s=t.trim().replace(/[=?\s]+$/,''); if(/^(y|f\(x\))\s*=.*x/i.test(s)&&mkFn(s)) return graphReply(s); return calcReply(s); }
 function cmd(t){ const m=t.match(/^\/(\w+)\s*([\s\S]*)$/); if(!m) return null; const k=m[1].toLowerCase(),a=m[2].trim();
+  if(k==='usage'){ showUsage(); return {done:1}; }
   if(k==='help') return {local:HELP};
   if(k==='3d'){ const p=a.split(/\s+/).filter(Boolean); if(!p.length) return {local:'Try `/3d cylinder r=3 h=5`. Shapes: cube, box, sphere, cylinder, cone, pyramid, prism, torus, tetrahedron, octahedron.'}; const L=['shape: '+p[0]]; p.slice(1).forEach(x=>{ const m=x.match(/^([A-Za-z]+)=(.+)$/); if(m) L.push(m[1]+': '+m[2]); }); return {local:'Here is your 3D '+p[0]+'. Drag to turn it and scroll to zoom.\n\n[[3d]]\n'+L.join('\n')+'\n[[/3d]]'}; }
   if(k==='periodic'||k==='element'||k==='elements'||k==='table'){ if(window.nxOpenPeriodic) window.nxOpenPeriodic(a); return {done:1}; }
@@ -1121,7 +1153,7 @@ function cmd(t){ const m=t.match(/^\/(\w+)\s*([\s\S]*)$/); if(!m) return null; c
   return null; }
 function exportChat(){ const t=history.map(m=>(m.role==='user'?'## You\n':'## NeoXAI\n')+m.content).join('\n\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'})); a.download='neoxai-chat.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('exp').onclick=exportChat;
-const CMDS=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them',1],['/graph','sin(x)','Draw a function',1],['/calc','3*(4+5)^2','Calculate instantly',1],['/quiz','fractions','Make a 5-question quiz',1],['/flash','topic','Make flashcards',1],['/steps','problem','Walk through it step by step',1],['/explain','topic','Explain it simply',1],['/hint','problem','A hint, not the answer',1],['/code','python reverse a string','Write code and explain it',1],['/debug','paste your code','Find and fix a bug',1],['/memory','','See what I remember about you',0],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin',1],['/stats','4, 8, 15, 16, 23','Mean, median, mode, spread',1],['/factor','360','Prime factors of a number',1],['/convert','5 km to miles','Convert units',1],['/notes','','Study notes from this chat',0],['/plan','fractions','Make a study plan',1],['/notebook','','Open your question notebook',0],['/lab','a*x^2 + b*x + c','Open the adjustable graph',1],['/periodic','Fe','Open the periodic table',1],['/export','','Save this chat as a file',0],['/clear','','Start a new chat',0],['/help','','Show all commands',0]];
+const CMDS=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them',1],['/graph','sin(x)','Draw a function',1],['/calc','3*(4+5)^2','Calculate instantly',1],['/quiz','fractions','Make a 5-question quiz',1],['/flash','topic','Make flashcards',1],['/steps','problem','Walk through it step by step',1],['/explain','topic','Explain it simply',1],['/hint','problem','A hint, not the answer',1],['/code','python reverse a string','Write code and explain it',1],['/debug','paste your code','Find and fix a bug',1],['/memory','','See what I remember about you',0],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin',1],['/stats','4, 8, 15, 16, 23','Mean, median, mode, spread',1],['/factor','360','Prime factors of a number',1],['/convert','5 km to miles','Convert units',1],['/notes','','Study notes from this chat',0],['/plan','fractions','Make a study plan',1],['/notebook','','Open your question notebook',0],['/lab','a*x^2 + b*x + c','Open the adjustable graph',1],['/periodic','Fe','Open the periodic table',1],['/export','','Save this chat as a file',0],['/clear','','Start a new chat',0],['/usage','','See your Neo-2.0 usage limits',0],['/help','','Show all commands',0]];
 const cbox=$('nxcmd'); let cl=[],ci=0;
 function cHide(){ cbox.classList.remove('open'); cl=[]; }
 function cShow(){ const v=inp.value.toLowerCase(); if(!/^\/\S*$/.test(v)){ cHide(); return; }
