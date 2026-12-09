@@ -325,6 +325,8 @@ async function webSearch(q, env, newsy, opt = {}) {
     }
     rows = rows.filter(x => x.url && /^https?:/.test(x.url));
     if (newsy) rows = rows.map((x, i) => ({ x, k: newsRank(x.url) * 10 + i })).sort((a, b) => a.k - b.k).map(o => o.x);   // big newsrooms first, then the search order
+    if (newsy) { const hostOf = u => (String(u).match(/^https?:\/\/(?:www\.)?([^\/?#:]+)/i) || [, u])[1], seen = new Set(), first = [], rest = [];   // mix outlets: one story per site first
+      rows.forEach(x => { const h = hostOf(x.url); (seen.has(h) ? rest : first).push(x); seen.add(h); }); rows = first.concat(rest); }
     rows = rows.slice(0, 5);
     return rows.length ? { rows } : { err: 'no results' };
   } catch { return { err: 'search failed' }; } finally { clearTimeout(timer); }
