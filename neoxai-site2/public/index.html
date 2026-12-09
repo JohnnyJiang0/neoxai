@@ -121,6 +121,15 @@ table.xt{border-collapse:collapse;font-size:13px;min-width:100%}
 .mopt .ic{margin-left:auto;font-size:15px}
 .mopt.lock{opacity:.45;cursor:not-allowed}
 .mopt.lock:hover{background:none}
+.meff{padding:10px 12px 12px;border-top:1px solid var(--line);margin-top:4px}
+.meff-t{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim);margin-bottom:8px}
+.meff-t b{color:var(--fg);font-weight:700;font-size:13px}
+.meff-row{display:flex;gap:3px;background:var(--bubble);border-radius:12px;padding:3px}
+.meff-row button{flex:1;border:0;background:none;color:var(--dim);font:inherit;font-size:12px;padding:7px 0;border-radius:9px;cursor:pointer}
+.meff-row button:hover{color:var(--fg)}
+.meff-row button.on{background:var(--fg);color:var(--bg);font-weight:700}
+.meff p{margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.4}
+#mname .meffl{color:var(--dim);font-weight:500}
 @media(max-width:520px){.bar{flex-wrap:wrap}.bar textarea{flex:1 1 100%;order:-1}.mwrap{margin-left:auto}}
 /* smooth corners */
 .btn{border-radius:12px}
@@ -706,8 +715,13 @@ if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid';   // older saved choice
 const OLD=[{name:'NeoStandard 1.0',d:'Fast answers, graphs, quizzes and photo problems.'},{name:'NeoLight 1.5',d:'Everything: code files, Graph Lab, notebook, memory, 3D and step-by-step.'},{name:'Neo-2.7 Research Tester',d:'Research test build.',tag:'UNAVAILABLE',note:'Unavailable and outdated.'}];
 let showOld=false;
 const curModel=()=>MODELS.find(m=>m.id===mid), mbtn=$('models'), menu=$('mmenu');
+/* Effort picker: how long the AI thinks. Auto decides per question (Neo-2.0 uses Max on Auto). Sent to the server with each message. */
+const EFFORTS=[['auto','Auto','Picks the thinking time for each question.'],['low','Low','Fastest replies, light thinking.'],['medium','Medium','Balanced speed and depth.'],['high','High','Thinks longer for harder problems.'],['max','Max','Deepest thinking plus a private second check. Slowest.']];
+let eff='auto'; try{ const s=localStorage.getItem('neoxai-effort'); if(EFFORTS.some(x=>x[0]===s)) eff=s; }catch(e){}
+const is2=()=>/2$/.test(mid);
 function renderModels(){
-  $('mname').textContent=curModel().name; $('mnew').hidden=!curModel().isNew; inp.placeholder=curModel().ph||inp.placeholder; menu.textContent='';
+  const nm=$('mname'); nm.textContent=curModel().name; if(eff!=='auto'){ const el=document.createElement('span'); el.className='meffl'; el.textContent=' · '+EFFORTS.find(x=>x[0]===eff)[1]; nm.appendChild(el); }
+  $('mnew').hidden=!curModel().isNew; inp.placeholder=curModel().ph||inp.placeholder; menu.textContent='';
   for(const m of MODELS){
     const b=document.createElement('button'); b.className='mopt'+(m.lock?' lock':'')+(m.soon?' soon':'')+(m.id===mid?' on':'');
     b.dataset.m=m.id; b.setAttribute('role','menuitem'); if(m.lock) b.setAttribute('aria-disabled','true');
@@ -716,6 +730,12 @@ function renderModels(){
     ic.className='ic'; ic.innerHTML=m.lock?ICo('lock'):(m.id===mid?ICo('check'):'');
     b.append(info,ic); menu.appendChild(b);
   }
+  { const box=document.createElement('div'); box.className='meff'; box.setAttribute('role','group'); box.setAttribute('aria-label','Effort');
+    const cur=EFFORTS.find(x=>x[0]===eff), t=document.createElement('div'); t.className='meff-t'; const tb=document.createElement('b'); tb.textContent='Effort'; t.append(tb,cur[1]);
+    const row=document.createElement('div'); row.className='meff-row';
+    for(const [id,label] of EFFORTS){ const e=document.createElement('button'); e.type='button'; e.dataset.eff=id; e.textContent=label; e.setAttribute('aria-pressed',id===eff); if(id===eff) e.className='on'; row.appendChild(e); }
+    const p=document.createElement('p'); p.textContent=eff==='auto'&&is2()?'Neo-2.0 always thinks at Max on Auto.':cur[2];
+    box.append(t,row,p); menu.appendChild(box); }
   if(showOld) for(const m of OLD){
     const b=document.createElement('button'); b.className='mopt lock'; b.setAttribute('role','menuitem'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1;
     const info=document.createElement('div'), n=document.createElement('b'), s=document.createElement('span'), ic=document.createElement('div');
@@ -729,7 +749,9 @@ function renderModels(){
 }
 function toggleMenu(open){ menu.classList.toggle('open',open); mbtn.setAttribute('aria-expanded',open); }
 mbtn.onclick=e=>{ e.stopPropagation(); toggleMenu(!menu.classList.contains('open')); };
-menu.onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-m]'); if(!b) return;
+menu.onclick=e=>{ e.stopPropagation();
+  const ef=e.target.closest('[data-eff]'); if(ef){ eff=ef.dataset.eff; try{localStorage.setItem('neoxai-effort',eff);}catch(x){} renderModels(); return; }   // keep the menu open so the choice is visible
+  const b=e.target.closest('[data-m]'); if(!b) return;
   const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+(m.when?' will be available on '+m.when+'.':' is coming soon.'); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); return; } if(!m||m.lock) return;
   if(m.id!==mid&&history.length) switchNote(m.id);   // mid-conversation switch: show it in the chat
   mid=m.id; try{localStorage.setItem('neoxai-model',mid);}catch(e){} renderModels(); toggleMenu(false); inp.focus(); };
@@ -741,7 +763,7 @@ renderModels();
 let dl=null,imgCaps=null,deepNext=false,ctl=null; sample=true;
 fetch('/api/chat').then(r=>r.json()).then(i=>{ if(i&&i.vision){ imgCaps={maxCount:3,maxInputBytes:20e6}; $('pick').accept='image/*'; $('attach').hidden=false; } }).catch(()=>{});
 async function ask(msgs,onText,opts){
-  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast)})});
+  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast),effort:eff})});
   if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; throw er; }
   try{ const sh=res.headers.get('X-Neo-Sources'); if(sh){ const si=JSON.parse(decodeURIComponent(sh)), sq=si.find(x=>x.search), pg=si.filter(x=>!x.search), ok=pg.filter(x=>x.ok).map(x=>x.host), bad=pg.filter(x=>!x.ok).map(x=>x.host);
     note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },7000); } }catch(e){}
