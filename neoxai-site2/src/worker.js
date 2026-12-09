@@ -294,7 +294,7 @@ async function webSearch(q, env, newsy) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 5000);
   try {
     let r, rows;
-    if (env.SEARCH_PROVIDER === 'tavily') {
+    if (env.SEARCH_PROVIDER === 'tavily' || (!env.SEARCH_PROVIDER && /^tvly-/.test(env.SEARCH_KEY || ''))) {   // Tavily keys start with tvly-, so no extra setting is needed
       r = await fetch('https://api.tavily.com/search', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.SEARCH_KEY },
         body: JSON.stringify({ query: q, max_results: 5, topic: newsy ? 'news' : 'general', ...(newsy ? { days: 7 } : {}) }) });
       if (!r.ok) return { err: 'search error ' + r.status };
