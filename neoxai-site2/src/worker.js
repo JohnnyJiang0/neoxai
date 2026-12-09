@@ -641,7 +641,7 @@ export async function onRequestPost({ request, env }) {
           plan = { ...plan, maxTok: Math.max(3000, Math.floor(plan.maxTok / 2)) }; continue;   // this model allows shorter answers than we asked for: halve and retry
         }
         tooBig = r.status === 413 || (r.status === 400 && /too large|too long|context length|maximum context|reduce the length/i.test(txt));
-        if (!tooBig) break;
+        if (!tooBig) { if (r.status === 401 || r.status === 403 || r.status === 404 || onBackup) { if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; } if (toAlt()) continue; } break; }   // key or model refused: try the backup, then the other provider
         // the provider said the request was too big: learn its limit, shrink the request and try again
         const m = txt.match(/limit\D{0,12}(\d{3,6})/i) || txt.match(/context length is (\d{3,7})/i);
         learned[model] = Math.max(1500, m ? Number(m[1]) : Math.floor((learned[model] || 8000) * 0.7));
