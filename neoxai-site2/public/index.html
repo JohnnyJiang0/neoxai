@@ -290,6 +290,9 @@ dialog.nxd::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
 #sympop button{min-width:34px;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--bubble);color:var(--fg);cursor:pointer;font:inherit}#sympop button:hover{border-color:var(--fg)}
 .bar{position:relative}.att2.on{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.6)}
 body.nxfocus header,body.nxfocus .note,body.nxfocus #nxside{display:none!important}body.nxfocus{padding-left:0!important}
+.nxfocus-exit{display:none}
+body.nxfocus .nxfocus-exit{display:inline-flex;position:fixed;top:14px;right:16px;z-index:60;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(10px);opacity:.55;transition:opacity .2s,border-color .2s}
+body.nxfocus .nxfocus-exit:hover,body.nxfocus .nxfocus-exit:focus-visible{opacity:1;border-color:var(--fg)}
 
 /* ---- fewer buttons, + menu, file cards ---- */
 header #themes,header #nbbtn,header #glbtn,header #exp,header #nxc,header #nxst,header #nxk,header a.btn{display:none!important}
@@ -1023,10 +1026,10 @@ function memReply(){ const all=chats.includes(cur)?chats:[cur,...chats]; let out
   return any?out+'\nI also remember what you asked in your other chats. If you delete a chat, I forget everything I learned in it.':'I haven’t saved any personal notes yet. Tell me about yourself, like your name, grade or goals, and I’ll remember it. I also remember what you ask in each chat, until you delete that chat.'; }
 
 /* ---------- instant tools: stats, factor, convert ---------- */
-function statsReply(a){ const x=(a.match(/-?\d*\.?\d+/g)||[]).map(Number); if(x.length<2) return 'Usage: `/stats 4, 8, 15, 16, 23, 42`';
+function statsReply(a){ const x=(a.match(/-?\d*\.?\d+/g)||[]).map(Number); if(x.length<1) return 'Usage: `/stats 4, 8, 15, 16, 23, 42`';
   const s=[...x].sort((p,q)=>p-q),n=x.length,sum=x.reduce((p,q)=>p+q,0),mean=sum/n,med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,cnt={}; x.forEach(v=>{ cnt[v]=(cnt[v]||0)+1; });
   const mx=Math.max(...Object.values(cnt)),mode=mx>1?Object.keys(cnt).filter(k=>cnt[k]===mx).join(', '):'none',ss=x.reduce((p,q)=>p+(q-mean)**2,0),f=v=>+v.toFixed(4);
-  return '**Statistics for '+x.join(', ')+'**\n- Count: '+n+'\n- Sum: '+f(sum)+'\n- Mean: '+f(mean)+'\n- Median: '+f(med)+'\n- Mode: '+mode+'\n- Min and max: '+s[0]+' and '+s[n-1]+'\n- Range: '+f(s[n-1]-s[0])+'\n- Standard deviation: '+f(Math.sqrt(ss/n))+' (population), '+f(Math.sqrt(ss/(n-1)))+' (sample)'; }
+  return '**Statistics for '+x.join(', ')+'**\n- Count: '+n+'\n- Sum: '+f(sum)+'\n- Mean: '+f(mean)+'\n- Median: '+f(med)+'\n- Mode: '+mode+'\n- Min and max: '+s[0]+' and '+s[n-1]+'\n- Range: '+f(s[n-1]-s[0])+'\n- Standard deviation: '+f(Math.sqrt(ss/n))+' (population)'+(n>1?', '+f(Math.sqrt(ss/(n-1)))+' (sample)':''); }
 function factorReply(a){ let n=parseInt(a); if(!(n>1)||n>1e12) return 'Usage: `/factor 360` (a whole number from 2 to 1,000,000,000,000)';
   const o=n,f=[]; for(let p=2;p*p<=n;p++){ let c=0; while(n%p===0){ n/=p; c++; } if(c) f.push([p,c]); } if(n>1) f.push([n,1]);
   const sup=c=>String(c).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), dv=f.reduce((p,x)=>p*(x[1]+1),1);
@@ -1034,9 +1037,9 @@ function factorReply(a){ let n=parseInt(a); if(!(n>1)||n>1e12) return 'Usage: `/
 const UN={mm:['l',.001],cm:['l',.01],m:['l',1],km:['l',1000],in:['l',.0254],ft:['l',.3048],yd:['l',.9144],mi:['l',1609.344],mg:['m',1e-6],g:['m',.001],kg:['m',1],t:['m',1000],oz:['m',.028349523],lb:['m',.45359237],ml:['v',.001],l:['v',1],gal:['v',3.785411784],qt:['v',.946352946],cup:['v',.2365882365],floz:['v',.0295735296],s:['t',1],min:['t',60],h:['t',3600],d:['t',86400],wk:['t',604800],'m/s':['s',1],'km/h':['s',1/3.6],mph:['s',.44704],kn:['s',.514444],c:['T',0],f:['T',0],k:['T',0]};
 const UA={mile:'mi',miles:'mi',kilometer:'km',kilometers:'km',kilometre:'km',kilometres:'km',meter:'m',meters:'m',metre:'m',metres:'m',centimeter:'cm',centimeters:'cm',millimeter:'mm',millimeters:'mm',inch:'in',inches:'in',foot:'ft',feet:'ft',yard:'yd',yards:'yd',gram:'g',grams:'g',kilogram:'kg',kilograms:'kg',kilo:'kg',kilos:'kg',pound:'lb',pounds:'lb',lbs:'lb',ounce:'oz',ounces:'oz',liter:'l',liters:'l',litre:'l',litres:'l',milliliter:'ml',milliliters:'ml',gallon:'gal',gallons:'gal',cups:'cup',second:'s',seconds:'s',sec:'s',minute:'min',minutes:'min',hour:'h',hours:'h',hr:'h',day:'d',days:'d',week:'wk',weeks:'wk',kph:'km/h',celsius:'c',fahrenheit:'f',kelvin:'k','°c':'c','°f':'f',tonne:'t',tonnes:'t'};
 function convertReply(a){ const m=a.toLowerCase().match(/^(-?\d*\.?\d+)\s*(\S+)\s+(?:to|in|into)\s+(\S+)$/); const bad='Usage: `/convert 5 km to miles` or `/convert 70 f to c`';
-  if(!m) return bad; const v=+m[1],A=UA[m[2]]||m[2],B=UA[m[3]]||m[3],x=UN[A],y=UN[B]; if(!x||!y||x[0]!==y[0]) return bad+'\n\nI can convert length, mass, volume, time, speed and temperature.';
+  if(!m) return bad; const v=+m[1],A=UA[m[2]]||m[2],B=UA[m[3]]||m[3],x=UN[A],y=UN[B]; const KIND={l:'length',m:'mass',v:'volume',t:'time',s:'speed',T:'temperature'}; if(x&&y&&x[0]!==y[0]) return 'I can’t convert '+KIND[x[0]]+' (`'+A+'`) to '+KIND[y[0]]+' (`'+B+'`). Pick two units of the same kind.'; if(!x||!y) return bad+'\n\nI can convert length, mass, volume, time, speed and temperature.';
   let r; if(x[0]==='T'){ const c=A==='c'?v:A==='f'?(v-32)*5/9:v-273.15; r=B==='c'?c:B==='f'?c*9/5+32:c+273.15; } else r=v*x[1]/y[1];
-  return '`'+v+' '+A+'` = **'+(+r.toPrecision(8))+' '+B+'**'; }
+  const U=u=>x[0]==='T'?(u==='k'?'K':'°'+u.toUpperCase()):u; return '`'+v+' '+U(A)+'` = **'+(x[0]==='T'?+r.toFixed(2):+r.toPrecision(8))+' '+U(B)+'**'; }
 
 /* ---------- 3D solids ---------- */
 function solid3d(body){
@@ -1181,16 +1184,19 @@ $('nbbtn').onclick=()=>openLab('nb'); $('glbtn').onclick=()=>openLab('gl');
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('nxlab').classList.contains('open')) closeLab(); });
 labInit();
 function persist(){ if(!chats.includes(cur)) chats.unshift(cur); cur.title=cur.title||history[0].content.slice(0,50); cur.ts=Date.now(); saveChats(); }
-function graphReply(a){ return mkFn(a)?'Here is the graph of `'+a+'`. Drag, zoom and hover for points.\n\n[[graph]]\n'+a+'\n[[/graph]]':null; }
+function graphReply(a){ return String(a||'').trim()&&mkFn(a)?'Here is the graph of `'+a+'`. Drag, zoom and hover for points.\n\n[[graph]]\n'+a+'\n[[/graph]]':null; }
 function calcReply(s){ s=s.replace(/[=?\s]+$/,''); const r=s.replace(/\b(sqrt|sin|cos|tan|asin|acos|atan|log|ln|abs|exp|floor|ceil|pi|e)\b/gi,'').replace(/π/g,'');
   if(!/\d/.test(s)||/[a-z]/i.test(r)||!/[-+*\/^×÷−–]|sqrt|sin|cos|tan|log|ln/i.test(s)) return null;
-  const f=mkFn(s); if(!f) return null; let v; try{ v=f(0); }catch(e){ return null; } if(!Number.isFinite(v)) return null;
-  return '`'+s+'` = **'+(+v.toPrecision(12))+'**\n\nCalculated instantly on your device.'; }
+  const f=mkFn(s); if(!f) return null; let v; try{ v=f(0); }catch(e){ return null; } if(!Number.isFinite(v)) return /[\/÷]\s*\(?\s*0(?![\d.])/.test(s)?'`'+s+'`: dividing by zero is **undefined**, so there is no answer.':null;
+  const big=x=>{ const t=x.toPrecision(12); if(!/e/.test(t)) return String(+t); const [mn,ex]=t.split('e'); return (+(+mn).toPrecision(8))+' × 10^'+(+ex); };
+  return '`'+s+'` = **'+big(v)+'**\n\nCalculated instantly on your device.'; }
 function solveReply(a){ if(!a) return null; const p=(a.includes('=')?a:a+'=0').split('='); if(p.length!==2) return null;
   const e='('+p[0]+')-('+p[1]+')', f=mkFn(e); if(!f) return null; let r=[],px=-100,py=f(px);
   for(let i=1;i<=20000;i++){ const x=-100+i/100,y=f(x);
     if(isFinite(py)&&isFinite(y)){ if(y===0) r.push(x); else if(py*y<0&&Math.abs(y-py)<50){ let l=px,h=x; for(let k=0;k<50;k++){ const m=(l+h)/2; if(f(l)*f(m)<=0) h=m; else l=m; } r.push((l+h)/2); } }
     px=x; py=y; }
+  const probe=[-7.3,-2.1,0.37,1.9,4.6,13.1].map(x=>f(x)); if(probe.every(y=>Number.isFinite(y)&&Math.abs(y)<1e-9)) return 'Solving `'+a+'`\n\nThis is true for **every value of x** (both sides are always equal), so there are infinitely many solutions.';
+  if(!/[a-z]/i.test(a.replace(/\b(sqrt|sin|cos|tan|log|ln|abs|exp|pi|e)\b/gi,''))) return 'Solving `'+a+'`\n\nThere is no x here, and the two sides are not equal, so this statement is **false**: there is no solution.';
   r=r.map(v=>+v.toFixed(5)).filter((v,i,A)=>A.indexOf(v)===i);
   const near=r.filter(v=>Math.abs(v)<=10).map(v=>'('+v+',0)').join(' ');
   return 'Solving `'+a+'`\n\n'+(r.length?r.map(v=>'- x = '+v).join('\n')+'\n\nFound numerically between -100 and 100, so decimals are rounded.':'No real solutions found between -100 and 100.')+'\n\n[[graph]]\n'+e+(near?'\npoints: '+near:'')+'\n[[/graph]]'; }
@@ -1198,7 +1204,7 @@ function auto(t){ const s=t.trim().replace(/[=?\s]+$/,''); if(/^(y|f\(x\))\s*=.*
 function cmd(t){ const m=t.match(/^\/(\w+)\s*([\s\S]*)$/); if(!m) return null; const k=m[1].toLowerCase(),a=m[2].trim();
   if(k==='usage'){ showUsage(); return {done:1}; }
   if(k==='help') return {local:HELP};
-  if(k==='3d'){ const p=a.split(/\s+/).filter(Boolean); if(!p.length) return {local:'Try `/3d cylinder r=3 h=5`. Shapes: cube, box, sphere, cylinder, cone, pyramid, prism, torus, tetrahedron, octahedron.'}; const L=['shape: '+p[0]]; p.slice(1).forEach(x=>{ const m=x.match(/^([A-Za-z]+)=(.+)$/); if(m) L.push(m[1]+': '+m[2]); }); return {local:'Here is your 3D '+p[0]+'. Drag to turn it and scroll to zoom.\n\n[[3d]]\n'+L.join('\n')+'\n[[/3d]]'}; }
+  if(k==='3d'){ const p=a.split(/\s+/).filter(Boolean); if(!p.length) return {local:'Try `/3d cylinder r=3 h=5`. Shapes: cube, box, sphere, cylinder, cone, pyramid, prism, torus, tetrahedron, octahedron.'}; const SH3='cube box cuboid rectangularprism sphere ball cylinder cone pyramid prism torus donut tetrahedron octahedron'.split(' '); if(!SH3.includes(p[0].toLowerCase().replace(/[^a-z]/g,''))) return {local:'I can’t draw a 3D **'+p[0].replace(/[*_`]/g,'')+'** yet. Shapes I know: cube, box, sphere, cylinder, cone, pyramid, prism, torus, tetrahedron, octahedron.\n\nExample: `/3d cone r=2 h=4`'}; const L=['shape: '+p[0]]; p.slice(1).forEach(x=>{ const m=x.match(/^([A-Za-z]+)=(.+)$/); if(m) L.push(m[1]+': '+m[2]); }); return {local:'Here is your 3D '+p[0]+'. Drag to turn it and scroll to zoom.\n\n[[3d]]\n'+L.join('\n')+'\n[[/3d]]'}; }
   if(k==='periodic'||k==='element'||k==='elements'||k==='table'){ if(window.nxOpenPeriodic) window.nxOpenPeriodic(a); return {done:1}; }
   if(k==='stats') return {local:statsReply(a)};
   if(k==='factor') return {local:factorReply(a)};
@@ -1212,13 +1218,16 @@ function cmd(t){ const m=t.match(/^\/(\w+)\s*([\s\S]*)$/); if(!m) return null; c
   if(k==='clear'||k==='new'){ newChat(); return {done:1}; }
   if(k==='graph') return {local:graphReply(a)||'Usage: `/graph x^2 - 4`'};
   if(k==='calc') return {local:calcReply(a)||'I couldn’t calculate that. Try `/calc 3*(4+5)^2`'};
-  if(k==='solve'){ const s=solveReply(a); return s?{local:s}:{prompt:'Solve step by step: '+a}; }
+  if(k==='solve'){ if(!a) return {local:'Usage: `/solve x^2 - 5x + 6 = 0` (or `/system` for several equations)'}; const s=solveReply(a); return s?{local:s}:{prompt:'Solve step by step: '+a}; }
   if(k==='quiz') return {prompt:'Give me a 5-question quiz about '+(a||'a random math topic')+'.'};
   if(k==='flash') return {prompt:'Make flashcards about '+(a||'a random math topic')+'.'};
+  if(k==='steps'&&!a) return {local:'Usage: `/steps 2x + 7 = 19` (I walk you through it one step at a time)'};
   if(k==='steps') return {prompt:'Walk me through this step by step: '+a};
   if(k==='explain') return {prompt:'Explain '+(a||'a math idea of your choice')+' simply, with an example and a drawing if useful.'};
   if(k==='code') return {prompt:'Write code for this and explain how it works: '+(a||'a small useful program')};
+  if(k==='debug'&&!a) return {local:'Usage: `/debug` followed by your code (paste it on the next line with Shift+Enter)'};
   if(k==='debug') return {prompt:'Find the bug in this code, show the fixed version and explain what was wrong:\n'+a};
+  if(k==='hint'&&!a) return {local:'Usage: `/hint` followed by the problem, for example `/hint solve 3x - 4 = 11`'};
   if(k==='hint') return {prompt:'Give me just a hint (not the answer) for: '+a};
   return null; }
 function exportChat(){ const t=history.map(m=>(m.role==='user'?'## You\n':'## NeoXAI\n')+m.content).join('\n\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'})); a.download='neoxai-chat.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
@@ -2025,6 +2034,8 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   // The study tools live on their own page (/tools); its cards come back here as /?tool=name
   window.nxTool=n=>{const f={graph:()=>openLab('gl'),notebook:()=>openLab('nb'),calc:()=>openCalc('c'),formulas:()=>openCalc('f'),periodic:()=>window.nxOpenPeriodic(),palette:()=>openPal(),themes:()=>tdlg.showModal(),streak:showStreak}[n];if(f)f();return !!f};
   const MM=[['wrench','Tools',()=>location.href='/tools'],['brush','Themes',()=>tdlg.showModal()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['bulb','Help',()=>location.href='/help']];
+  { const fx=document.createElement('button'); fx.type='button'; fx.className='nxfocus-exit'; fx.textContent='Exit focus'; fx.title='Exit focus mode (Esc)'; fx.onclick=()=>document.body.classList.remove('nxfocus'); document.body.appendChild(fx);   // focus mode hides the menu, so it needs its own way out
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('nxfocus')&&!document.querySelector('dialog[open]')) document.body.classList.remove('nxfocus'); }); }
   MM.forEach(m=>{const b=E('button','pmi');b.append(nxIcon(m[0]),E('span','',m[1]));m=[m[1],m[2]];b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
   more.onclick=e=>{e.stopPropagation();mm.classList.toggle('open')};document.addEventListener('click',e=>{if(!mm.contains(e.target))mm.classList.remove('open')});
   bk.onclick=openPal;bs.onclick=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4000)};
@@ -2385,7 +2396,7 @@ window.nxOpenPeriodic=function(s){
       if(!s){ clearInterval(tmr); lab.textContent='Time is up. Take a short break!'; try{ const a=new AudioContext(),o=a.createOscillator(),g=a.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.2,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.2); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+1.2); }catch(e){} setTimeout(()=>timerBox.classList.remove('on'),8000); } };
     tick(); tmr=setInterval(tick,1000); }
   const TOOLS={
-    fraction:a=>{ try{ const v=fracCalc(a); const m=mixed(v); return '`'+a+'` = **'+fs(v)+'**'+(m?' = '+m:'')+(v[1]!==1?' ≈ '+(+(v[0]/v[1]).toPrecision(10)):'')+'\n\nExact fraction math, done on your device.'; }catch(e){ return 'Usage: `/fraction 3/4 + 5/6` (also - * / ^ and brackets)'; } },
+    fraction:a=>{ try{ const v=fracCalc(a); const m=mixed(v); return '`'+a+'` = **'+fs(v)+'**'+(m?' = '+m:'')+(v[1]!==1?' ≈ '+(+(v[0]/v[1]).toPrecision(10)):'')+'\n\nExact fraction math, done on your device.'; }catch(e){ return /[\/÷]\s*\(?\s*0(?![\d.\/])/.test(a)?'You can’t divide by zero, so `'+a+'` has no answer.':'Usage: `/fraction 3/4 + 5/6` (also - * / ^ and brackets)'; } },
     gcd:a=>{ const x=(a.match(/\d+/g)||[]).map(Number).filter(n=>n>0&&n<1e12); if(x.length<2) return 'Usage: `/gcd 12 18 30`';
       const g=x.reduce(gcd), l=x.reduce((p,q)=>p/gcd(p,q)*q); return 'For '+x.join(', ')+':\n- **GCD (greatest common divisor): '+g+'**\n- **LCM (least common multiple): '+(Number.isSafeInteger(l)?l:'too large')+'**\n\nTip: GCD × LCM = the product, when there are two numbers.'; },
     prime:a=>{ const n=parseInt(a); if(!(n>=0)||n>1e12) return 'Usage: `/prime 97`'; let nx=n+1; while(!isPrime(nx)) nx++; let pv=n-1; while(pv>1&&!isPrime(pv)) pv--;
@@ -2399,16 +2410,18 @@ window.nxOpenPeriodic=function(s){
     base:a=>{ const m=a.match(/^([0-9a-z]+)\s*(?:from\s*(\d+)\s*)?to\s*(\d+)$/i); if(!m) return 'Usage: `/base 255 to 2` or `/base ff from 16 to 10`';
       const from=+(m[2]||10),to=+m[3]; if(from<2||from>36||to<2||to>36) return 'Bases go from 2 to 36.'; const v=parseInt(m[1],from); if(!Number.isFinite(v)||v.toString(from)!==m[1].toLowerCase().replace(/^0+(?=.)/,'')) return '`'+m[1]+'` is not a valid base-'+from+' number.';
       return '`'+m[1]+'` in base '+from+' = **'+v.toString(to).toUpperCase()+'** in base '+to+(to!==10&&from!==10?' (that is '+v+' in base 10)':''); },
-    table:a=>{ const n=parseInt(a); if(!(Math.abs(n)>0)||Math.abs(n)>1000) return 'Usage: `/table 7`'; let s='**The '+n+' times table**\n\n| × | = |\n|---|---|\n'; for(let k=1;k<=12;k++) s+='| '+n+' × '+k+' | '+n*k+' |\n'; return s+'\nWant to practise? Try `/quiz the '+n+' times table`.'; },
+    table:a=>{ const n=parseInt(a); if(!Number.isFinite(n)||Math.abs(n)>1000) return 'Usage: `/table 7`'; let s='**The '+n+' times table**\n\n| × | = |\n|---|---|\n'; for(let k=1;k<=12;k++) s+='| '+n+' × '+k+' | '+n*k+' |\n'; return s+'\nWant to practise? Try `/quiz the '+n+' times table`.'; },
     random:a=>{ if(/dice|die/i.test(a)) return 'You rolled a **'+(1+Math.floor(Math.random()*6))+'**.'; if(/coin/i.test(a)) return 'The coin landed on **'+(Math.random()<.5?'heads':'tails')+'**.';
       const x=(a.match(/-?\d+/g)||[]).map(Number); const lo=x.length>1?Math.min(x[0],x[1]):1, hi=x.length>1?Math.max(x[0],x[1]):(x[0]||100); return 'Random whole number from '+lo+' to '+hi+': **'+(lo+Math.floor(Math.random()*(hi-lo+1)))+'**'; },
-    timer:a=>{ const n=parseFloat(a)||25; if(n<=0||n>180) return 'Usage: `/timer 25` (minutes, up to 180)'; startTimer(n); return 'Focus timer started for **'+n+' minutes**. It is shown at the top of the page and beeps when time is up.'; }};
+    timer:a=>{ const n=a.trim()?parseFloat(a):25; if(!Number.isFinite(n)) return 'Usage: `/timer 25` (minutes, up to 180)'; if(n<=0||n>180) return 'Usage: `/timer 25` (minutes, up to 180)'; startTimer(n); return 'Focus timer started for **'+n+' minutes**. It is shown at the top of the page and beeps when time is up.'; }};
   CMDS.push(['/fraction','3/4 + 5/6','Exact fraction math',1],['/gcd','12 18','Greatest common divisor and least common multiple',1],['/prime','97','Is it prime? Next and previous prime',1],['/percent','15 of 80','Percent of, out of, and change',1],['/base','255 to 2','Convert between number bases',1],['/table','7','Times table',1],['/random','1 100','Random number, dice or coin',1],['/timer','25','Focus timer in minutes',1]);
   const _cmd2=cmd;
   cmd=function(t){ const m=String(t).match(/^\/(\w+)\s*([\s\S]*)$/), k=m&&m[1].toLowerCase();
     if(k&&TOOLS[k]) return {local:TOOLS[k](m[2].trim())};
     if(k==='help') return {local:HELP+'\n\n**Instant tools**\n- `/fraction 3/4 + 5/6` exact fraction math\n- `/gcd 12 18` greatest common divisor and least common multiple\n- `/prime 97` checks primes and finds the next one\n- `/percent 15 of 80`, `/percent 12 out of 80`, `/percent 40 to 50`\n- `/base 255 to 2` converts between number bases\n- `/table 7` shows a times table\n- `/random 1 100`, `/random dice`, `/random coin`\n- `/timer 25` starts a focus timer\n- `/system 2x + y = 5, x - y = 1` solves systems of equations exactly\n- `/run print(2**100)` runs Python right in your browser (every Python code block also has a **Run** button)\n\n**More**\n- The + menu has **Speak a question** (voice input) and a **Sketch pad** to draw a problem\n- **Print** under an answer prints it or saves it as a PDF\n- Press **?** to see keyboard shortcuts'};
-    return _cmd2.apply(this,arguments); };
+    const r2=_cmd2.apply(this,arguments); if(r2||!k||!/^[a-z]/.test(k)||CMDS.some(c=>c[0]==='/'+k)) return r2;
+    const near=CMDS.map(c=>c[0]).filter((c,i,A)=>c.length>1&&A.indexOf(c)===i).filter(c=>c.slice(1,3)===k.slice(0,2)||c.slice(1).startsWith(k)||k.startsWith(c.slice(1))).slice(0,3);
+    return {local:'There is no `/'+k+'` command.'+(near.length?' Did you mean '+near.map(c=>'`'+c+'`').join(' or ')+'?':'')+' Type `/help` to see them all.'}; };
 
   /* ================= more features ================= */
   Object.assign(NXI,{
