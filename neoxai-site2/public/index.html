@@ -698,8 +698,8 @@ const MODELS=[
   {id:'asteroid',name:'Neo-1.0 Asteroid',badge:'UNTIL DEC 23',d:'The builder. Writes working code and always designs it beautifully: websites, apps, games and UI with a live project preview.',ph:'Describe what to build… or type /help'},
   {id:'galaxy',name:'Neo-1.0 Galaxy',badge:'UNTIL DEC 23',d:'The thinker. Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'},
   {id:'nebula',name:'Neo-1.0 Nebula',badge:'COMING SOON',soon:true,lock:true,d:'The coach, named after the clouds where stars are born. Will lead you with hints and questions so you solve it yourself.'},
-  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'COMING SOON',soon:true,lock:true,d:'The next generation of Asteroid.'},
-  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'COMING SOON',soon:true,lock:true,d:'The next generation of Galaxy.'}];
+  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'AVAILABLE DEC 23',when:'Dec 23',soon:true,lock:true,d:'The next generation of Asteroid.'},
+  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'AVAILABLE DEC 23',when:'Dec 23',soon:true,lock:true,d:'The next generation of Galaxy.'}];
 let mid='asteroid'; try{ mid=localStorage.getItem('neoxai-model')||mid; }catch(e){}
 if(mid==='nova'||mid==='polaris') mid='nebula';   // earlier names of Nebula
 if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid';   // older saved choices (NeoStandard, NeoLight) become Asteroid
@@ -730,7 +730,7 @@ function renderModels(){
 function toggleMenu(open){ menu.classList.toggle('open',open); mbtn.setAttribute('aria-expanded',open); }
 mbtn.onclick=e=>{ e.stopPropagation(); toggleMenu(!menu.classList.contains('open')); };
 menu.onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-m]'); if(!b) return;
-  const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+' is coming soon.'; setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); return; } if(!m||m.lock) return;
+  const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+(m.when?' will be available on '+m.when+'.':' is coming soon.'); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); return; } if(!m||m.lock) return;
   if(m.id!==mid&&history.length) switchNote(m.id);   // mid-conversation switch: show it in the chat
   mid=m.id; try{localStorage.setItem('neoxai-model',mid);}catch(e){} renderModels(); toggleMenu(false); inp.focus(); };
 document.addEventListener('click',()=>toggleMenu(false));
