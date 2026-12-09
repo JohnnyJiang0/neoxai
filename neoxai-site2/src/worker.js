@@ -448,19 +448,32 @@ export async function onRequestPost({ request, env }) {
     let tooBig = false;
     if (env.AI_KEY) {                       // Google Gemini (default), or any other OpenAI-style provider set with AI_BASE
       const base = aiBase(env), mainModel = env.AI_MODEL || AI_MODEL_DEFAULT;
-      const model = hasImg ? (env.VISION_MODEL || (/gemini/i.test(mainModel) ? mainModel : '')) : ((builder && env.CODE_MODEL) || mainModel);   // Gemini reads photos itself
+      let model = hasImg ? (env.VISION_MODEL || (/gemini/i.test(mainModel) ? mainModel : '')) : ((builder && env.CODE_MODEL) || mainModel);   // Gemini reads photos itself
       if (!model) return json({ error: 'Photos are not set up on this site.' }, 400);
+      // Backup when the main model is overloaded (5xx) or silent too long: one quick retry, then a lighter model. Set BACKUP_MODEL=off to disable.
+      const backup = env.BACKUP_MODEL === 'off' ? '' : (env.BACKUP_MODEL || (/gemini/i.test(model) ? 'gemini-flash-lite-latest' : ''));
+      const waitMs = (Number(env.AI_TIMEOUT) || 30) * 1000;   // how long the main model may take before it starts answering
       const lim0 = learned[model] || Number(env.TPM_LIMIT) || 0;
       let plan = lim0 ? fit(full, compact, msgs, lim0, maxTok) : { sys: full, msgs, maxTok };
-      let r, rl = null, waited = false, think = true;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        r = await fetch(base + '/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
-          body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
-            ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
-        });
+      let r, rl = null, waited = false, think = true, retried5xx = false, onBackup = false;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), onBackup || !backup ? 100000 : waitMs);
+        try {
+          r = await fetch(base + '/chat/completions', {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
+            body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
+              ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
+          });
+        } catch (e) {
+          r = new Response(ctl.signal.aborted ? 'timed out' : 'network error', { status: 504 });   // no answer in time, or the connection failed
+        } finally { clearTimeout(tm); }   // once headers arrive the stream keeps flowing; the timer only guards the wait for the first reply
         if (r.ok) return new Response(r.body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', ...srcHead } });
+        if (r.status >= 500) {             // provider overloaded, down or too slow
+          if (r.status !== 504 && !retried5xx && !onBackup) { retried5xx = true; await new Promise(res => setTimeout(res, 800)); continue; }
+          if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }
+          break;
+        }
         const txt = await r.text().catch(() => '');
         if (r.status === 429) {            // per-minute token limit: a short wait is hidden from the person, a longer one is handled by the page
           rl = rateInfo(r, txt); globalThis.__neoHot = Date.now();
@@ -470,6 +483,7 @@ export async function onRequestPost({ request, env }) {
             let h = plan.msgs.slice(-8); while (h.length > 1 && h[0].role !== 'user') h.shift();
             plan = { sys: compact, msgs: h, maxTok: Math.min(plan.maxTok, 4500) }; attempt--; continue;
           }
+          if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }   // Gemini counts quota per model, so the backup may still have room
           break;
         }
         if (r.status === 400 && think && /reasoning|thinking/i.test(txt)) { think = false; continue; }   // this model rejects the thinking setting: retry without it
@@ -486,6 +500,7 @@ export async function onRequestPost({ request, env }) {
       if (!env.AI || hasImg) {
         if (tooBig) return json({ error: 'That was too much text for the AI at once. Try a shorter message, attach less, or start a new chat.' }, 413);
         if (r.status === 429) { const min = rl && rl.minute; return new Response(JSON.stringify({ error: 'NeoXAI is busy right now. Please try again in a moment.', ...(min ? { thinking: true, retry: Math.ceil(rl.wait) } : {}) }), { status: 429, headers: { 'Content-Type': 'application/json', ...(min ? { 'Retry-After': String(Math.ceil(rl.wait)) } : {}) } }); }
+        if (r.status >= 500) return json({ error: 'NeoXAI is busy right now. Please try again in a moment.' }, 503);
         return json({ error: 'The AI provider returned ' + r.status }, 502);
       }
       // main provider is busy, down or too small for this request: fall through to Workers AI as a backup
