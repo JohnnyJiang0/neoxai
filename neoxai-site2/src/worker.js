@@ -61,15 +61,22 @@ const BUILD = /\b(build|create|make|design|code|write|develop|generate|implement
 const TEAM = "TEAM AND ORIGIN: NeoXAI was founded by Johnny Jiang, who started it once just for fun. The NeoXAI chiefs are: Johnny Jiang, CEO and AI Researcher; David Wu, CTO and AI Researcher; Felix Zhang, CFO, Sales Manager and AI Researcher. If someone asks who runs, leads, owns or founded NeoXAI, or who is on the team, answer with exactly this, and say Johnny Jiang founded it for fun. Do not invent any other team member, job title, age, background, location, funding, company size or story about them; if asked for more details, say you only know their names and roles.";
 const SCRIPTING_CRAFT = "SCRIPTING CRAFT: JS: script at the end of body, 'use strict', one state object, small named functions (init, render, handlers), init() once; query each element once by the exact id in your HTML; use addEventListener and delegation for lists; re-render from state without stacking listeners. Inputs are strings: Number() them, check Number.isFinite, trim, handle empty and divide by zero, keep money in cents. Forms: preventDefault and validate. Timers: store ids, clear before restarting, use Date.now() deltas. Games: requestAnimationFrame with capped dt, keys in a Set, devicePixelRatio canvas, separate update(dt) and draw(), pause when hidden, one reset(), pure collision functions. Never mutate arrays while looping; give items stable ids; wrap await in try/catch and show errors in the page; textContent for user text; no eval or document.write; seed sample data. Python: 3.10+, standard library, type hints, main() guard, validated input loop, f-strings, pathlib. Other languages: idiomatic and runnable as written. FINAL TRACE: trace three first user actions (open the page, press the main button, enter bad input) through your code line by line and fix anything that would throw or give a wrong result.";
 const PLANNER = "You are the planning pass of a senior engineer. Read the conversation and output ONLY a compact private build plan of at most 350 words, with no code and no greeting. Use these labels: GOAL (one sentence); FILES (names and what each holds); STATE (the variables and their types); ELEMENTS (every button, input and display with its id and the handler it needs); LOGIC (the key algorithm steps, formulas, game loop or data flow, in order); EDGE CASES; PITFALLS (the specific bugs this kind of task usually has, and how to avoid each); TEST (three first user actions to trace through the finished code). If the request is a bug fix, instead write: ROOT CAUSES (ranked), MINIMAL FIX, and WHAT TO RE-TEST.";
+// Google Gemini through its OpenAI-compatible endpoint (same request and stream format the page already reads).
+const AI_BASE_DEFAULT = 'https://generativelanguage.googleapis.com/v1beta/openai';
+const AI_MODEL_DEFAULT = 'gemini-flash-latest';
+const aiBase = env => (env.AI_BASE || AI_BASE_DEFAULT).replace(/\/$/, '');
+// Thinking depth: Gemini maps reasoning_effort to its thinking level. Pro models only take low or high, so medium becomes high there.
+const thinkOpt = (model, effort) => /gemini/i.test(model) ? { reasoning_effort: /pro/i.test(model) && effort === 'medium' ? 'high' : effort }
+  : /gpt-oss/.test(model) ? { reasoning_effort: effort } : {};
 async function planBuild(env, msgs) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
   try {
-    const base = (env.AI_BASE || 'https://api.groq.com/openai/v1').replace(/\/$/, ''), model = env.PLAN_MODEL || env.CODE_MODEL || env.AI_MODEL || 'openai/gpt-oss-120b';
+    const base = aiBase(env), model = env.PLAN_MODEL || env.CODE_MODEL || env.AI_MODEL || AI_MODEL_DEFAULT;
     const text = m => typeof m.content === 'string' ? m.content : m.content.map(p => p.text || '').join(' ');
     let h = msgs.slice(-6).map(m => ({ role: m.role, content: text(m).slice(0, 4000) })); while (h.length && h[0].role !== 'user') h.shift();
     if (!h.length) return '';
     const r = await fetch(base + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
-      body: JSON.stringify({ model, messages: [{ role: 'system', content: PLANNER }, ...h], stream: false, max_tokens: 700, temperature: 0.2, ...(/gpt-oss/.test(model) ? { reasoning_effort: 'low' } : {}) }) });
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: PLANNER }, ...h], stream: false, max_tokens: 700, temperature: 0.2, ...thinkOpt(model, 'low') }) });
     if (!r.ok) return '';
     const j = await r.json();
     return String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim().slice(0, 2600);
@@ -313,9 +320,10 @@ async function runSearch(lastText, prevText, env, hasImg, loose) {
 }
 // Reads a rate-limit (429) answer: is it the per-minute token limit, and how long until it clears?
 function rateInfo(r, txt) {
-  const minute = /per minute|\bTPM\b|\bRPM\b/i.test(txt) && !/per day|\bTPD\b|\bRPD\b/i.test(txt);
+  const minute = /per ?minute|\bTPM\b|\bRPM\b/i.test(txt) && !/per ?day|\bTPD\b|\bRPD\b/i.test(txt);   // Gemini quota ids read like ...PerMinutePerProject...
   let wait = Number(r.headers.get('retry-after')) || 0;
   if (!wait) { const m = txt.match(/try again in ([0-9hms.]+)/i); if (m) for (const p of m[1].matchAll(/([\d.]+)(ms|h|m|s)/g)) wait += Number(p[1]) * ({ ms: 0.001, s: 1, m: 60, h: 3600 })[p[2]]; }
+  if (!wait) { const m = txt.match(/retry ?delay\W{0,6}([\d.]+)s/i); if (m) wait = Number(m[1]); }   // Gemini: "retryDelay": "17s"
   return { minute: minute && (!wait || wait <= 90), wait: wait || 10 };
 }
 const estTok = x => Math.ceil(String(x).length / 3);   // careful over-estimate (maths and code use more tokens per letter)
@@ -350,7 +358,7 @@ const json = (o, c = 200) => new Response(JSON.stringify(o), { status: c, header
 
 // GET /api/chat -> tells the page whether photos are available
 export async function onRequestGet({ env }) {
-  return json({ vision: !!(env.AI_KEY ? env.VISION_MODEL : env.AI), sources: env.SOURCES !== 'off', search: !!env.SEARCH_KEY });
+  return json({ vision: !!(env.AI_KEY ? (env.VISION_MODEL || /gemini/i.test(env.AI_MODEL || AI_MODEL_DEFAULT)) : env.AI), sources: env.SOURCES !== 'off', search: !!env.SEARCH_KEY });
 }
 
 // ---- login (Supabase Auth: Google and email) ----
@@ -438,19 +446,19 @@ export async function onRequestPost({ request, env }) {
   const learned = globalThis.__neoLimit || (globalThis.__neoLimit = {});   // remembers the size limit the AI provider told us about
   try {
     let tooBig = false;
-    if (env.AI_KEY) {                       // Groq / OpenRouter / Mistral / any OpenAI-style provider
-      const base = (env.AI_BASE || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
-      const model = hasImg ? env.VISION_MODEL : ((builder && env.CODE_MODEL) || env.AI_MODEL || 'openai/gpt-oss-120b');
+    if (env.AI_KEY) {                       // Google Gemini (default), or any other OpenAI-style provider set with AI_BASE
+      const base = aiBase(env), mainModel = env.AI_MODEL || AI_MODEL_DEFAULT;
+      const model = hasImg ? (env.VISION_MODEL || (/gemini/i.test(mainModel) ? mainModel : '')) : ((builder && env.CODE_MODEL) || mainModel);   // Gemini reads photos itself
       if (!model) return json({ error: 'Photos are not set up on this site.' }, 400);
       const lim0 = learned[model] || Number(env.TPM_LIMIT) || 0;
       let plan = lim0 ? fit(full, compact, msgs, lim0, maxTok) : { sys: full, msgs, maxTok };
-      let r, rl = null, waited = false;
+      let r, rl = null, waited = false, think = true;
       for (let attempt = 0; attempt < 5; attempt++) {
         r = await fetch(base + '/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.AI_KEY },
           body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
-            ...(!hasImg && /gpt-oss/.test(model) ? { reasoning_effort: attempt ? 'low' : effort } : {}) })
+            ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
         });
         if (r.ok) return new Response(r.body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', ...srcHead } });
         const txt = await r.text().catch(() => '');
@@ -464,6 +472,7 @@ export async function onRequestPost({ request, env }) {
           }
           break;
         }
+        if (r.status === 400 && think && /reasoning|thinking/i.test(txt)) { think = false; continue; }   // this model rejects the thinking setting: retry without it
         if (r.status === 400 && /max_tokens|max_completion_tokens|completion tokens|output tokens/i.test(txt) && !/context length/i.test(txt) && plan.maxTok > 3000) {
           plan = { ...plan, maxTok: Math.max(3000, Math.floor(plan.maxTok / 2)) }; continue;   // this model allows shorter answers than we asked for: halve and retry
         }
