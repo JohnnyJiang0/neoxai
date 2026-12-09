@@ -582,21 +582,24 @@ export async function onRequestPost({ request, env }) {
   try {
     let tooBig = false;
     if (prov.key) {                         // Groq for Neo-1.0, Google Gemini for Neo-2.0 (see providerFor)
-      const base = prov.base;
+      let base = prov.base, key = prov.key;
       let model = hasImg ? prov.vision : ((builder && prov.code) || prov.model);   // Gemini reads photos itself
       if (!model) return json({ error: 'Photos are not set up on this site.' }, 400);
       // Backup when the main model is overloaded (5xx) or silent too long: one quick retry, then a lighter model. Set BACKUP_MODEL=off to disable.
-      const backup = env.BACKUP_MODEL === 'off' ? '' : (env.BACKUP_MODEL || (/gemini/i.test(model) ? 'gemini-flash-lite-latest' : ''));
+      const backup = env.BACKUP_MODEL === 'off' ? '' : prov.name === 'groq' ? (env.GROQ_BACKUP_MODEL || (hasImg ? '' : 'openai/gpt-oss-20b')) : (env.BACKUP_MODEL || (/gemini/i.test(model) ? 'gemini-flash-lite-latest' : ''));   // Groq counts its daily quota per model, so a second model still has room
+      // Last resort for Neo-1.0: when Groq is out of quota or down, answer with Gemini instead of showing "busy". Set CROSS_FALLBACK=off to disable.
+      const alt = prov.name === 'groq' && env.AI_KEY && env.CROSS_FALLBACK !== 'off' ? { base: aiBase(env), key: env.AI_KEY, model: env.AI_MODEL || AI_MODEL_DEFAULT } : null;
+      const toAlt = () => { if (!alt || onAlt) return false; onAlt = true; onBackup = true; base = alt.base; key = alt.key; model = alt.model; think = true; return true; };
       const waitMs = (Number(env.AI_TIMEOUT) || (maxMode ? 60 : { low: 20, medium: 30, high: 45 }[effort] || 30)) * 1000;   // how long the main model may think before it starts answering; deeper effort gets longer
       const lim0 = learned[model] || Number(env.TPM_LIMIT) || 0;
       let plan = lim0 ? fit(full, compact, msgs, lim0, maxTok) : { sys: full, msgs, maxTok };
-      let r, rl = null, waited = false, think = true, retried5xx = false, onBackup = false;
+      let r, rl = null, waited = false, think = true, retried5xx = false, onBackup = false, onAlt = false;
       for (let attempt = 0; attempt < 6; attempt++) {
         const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), onBackup || !backup ? 100000 : waitMs);
         try {
           r = await fetch(base + '/chat/completions', {
             method: 'POST', signal: ctl.signal,
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + prov.key },
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
             body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
               ...(meter && meter.opts !== false ? { stream_options: { include_usage: true } } : {}),   // ask for exact token counts so usage limits are accurate
               ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
@@ -616,6 +619,7 @@ export async function onRequestPost({ request, env }) {
         if (r.status >= 500) {             // provider overloaded, down or too slow
           if (r.status !== 504 && !retried5xx && !onBackup) { retried5xx = true; await new Promise(res => setTimeout(res, 800)); continue; }
           if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }
+          if (toAlt()) continue;
           break;
         }
         const txt = await r.text().catch(() => '');
@@ -628,6 +632,7 @@ export async function onRequestPost({ request, env }) {
             plan = { sys: compact, msgs: h, maxTok: Math.min(plan.maxTok, 4500) }; attempt--; continue;
           }
           if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }   // Gemini counts quota per model, so the backup may still have room
+          if (toAlt()) continue;
           break;
         }
         if (r.status === 400 && meter && meter.opts !== false && /stream_options|include_usage/i.test(txt)) { meter.opts = false; continue; }   // provider does not take the token-count option: count from the text instead
