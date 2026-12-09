@@ -399,6 +399,71 @@ async function signedInUser(request, env) {
   } catch { return null; }
 }
 
+// ---- Neo-2.0 usage limits, per person ----
+// Counts what the person sees: their own new message plus the answer (including hidden thinking). The hidden NeoXAI
+// instructions are not counted. Stored in the D1 database bound as USAGE_DB. Set USAGE_LIMITS=off to switch it off,
+// or LIMIT_DAY / LIMIT_WEEK to change the numbers. Days reset at 00:00 UTC, weeks on Monday 00:00 UTC.
+const LIMIT_DAY = 750000, LIMIT_WEEK = 3500000;
+const usageOn = env => !!env.USAGE_DB && env.USAGE_LIMITS !== 'off';
+const usageLimits = env => ({ day: Number(env.LIMIT_DAY) || LIMIT_DAY, week: Number(env.LIMIT_WEEK) || LIMIT_WEEK });
+function usagePeriods(now = new Date()) {
+  const day = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), week = day - ((now.getUTCDay() + 6) % 7) * 864e5;
+  const key = t => new Date(t).toISOString().slice(0, 10);
+  return { dayKey: 'd' + key(day), weekKey: 'w' + key(week), dayEnd: day + 864e5, weekEnd: week + 7 * 864e5 };
+}
+async function usageDb(env) {
+  if (!usageOn(env)) return null;
+  if (!globalThis.__usageReady) {
+    await env.USAGE_DB.prepare('CREATE TABLE IF NOT EXISTS usage (uid TEXT NOT NULL, period TEXT NOT NULL, tokens INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (uid, period))').run();
+    globalThis.__usageReady = true;
+  }
+  return env.USAGE_DB;
+}
+// Who the usage belongs to: the signed-in account, or (when not signed in) a one-way hash of the visitor's IP address.
+async function usageId(request, env) {
+  const u = authOn(env) ? await signedInUser(request, env) : null;
+  if (u && u.id) return { uid: 'u:' + u.id, signedIn: true };
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('neoxai-usage:' + ip)));
+  return { uid: 'ip:' + [...h.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join(''), signedIn: false };
+}
+async function readUsage(env, uid) {
+  const db = await usageDb(env); if (!db) return null;
+  const p = usagePeriods(), L = usageLimits(env);
+  const { results } = await db.prepare('SELECT period, tokens FROM usage WHERE uid = ? AND period IN (?, ?)').bind(uid, p.dayKey, p.weekKey).all();
+  const used = k => Number(((results || []).find(r => r.period === k) || {}).tokens) || 0;
+  return { day: { used: used(p.dayKey), limit: L.day, resetsAt: p.dayEnd }, week: { used: used(p.weekKey), limit: L.week, resetsAt: p.weekEnd } };
+}
+async function addUsage(env, uid, tokens) {
+  const db = await usageDb(env); if (!db || !(tokens > 0)) return;
+  const p = usagePeriods(), q = 'INSERT INTO usage (uid, period, tokens) VALUES (?, ?, ?) ON CONFLICT(uid, period) DO UPDATE SET tokens = tokens + excluded.tokens';
+  const jobs = [db.prepare(q).bind(uid, p.dayKey, Math.round(tokens)), db.prepare(q).bind(uid, p.weekKey, Math.round(tokens))];
+  if (Math.random() < 0.02) jobs.push(db.prepare('DELETE FROM usage WHERE substr(period, 2) < ?').bind(new Date(Date.now() - 15 * 864e5).toISOString().slice(0, 10)));   // tidy up old periods now and then
+  await db.batch(jobs);
+}
+// Passes the AI's stream straight through to the page, and counts the answer's tokens on the way.
+function meterStream(body, onDone) {
+  const dec = new TextDecoder(); let buf = '', chars = 0, usage = null;
+  return body.pipeThrough(new TransformStream({
+    transform(chunk, out) {
+      out.enqueue(chunk); buf += dec.decode(chunk, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+      for (const l of lines) {
+        const s = l.startsWith('data:') ? l.slice(5).trim() : ''; if (!s || s === '[DONE]') continue;
+        try { const j = JSON.parse(s); if (j.usage) usage = j.usage; const d = j.choices && j.choices[0] && j.choices[0].delta;
+          if (d) chars += String(d.content || '').length + String(d.reasoning_content || d.reasoning || '').length; } catch {}
+      }
+    },
+    flush() { return Promise.resolve(onDone(usage, chars)).catch(() => {}); }
+  }));
+}
+const fmtReset = t => new Date(t).toUTCString().replace(/:00 GMT$/, ' UTC').replace(/^(\w+), 0?(\d+) (\w+) \d+ /, '$1 $3 $2 at ');
+// GET /api/usage -> this person's Neo-2.0 usage for today and this week
+async function onUsage({ request, env }) {
+  if (!usageOn(env)) return json({ enabled: false });
+  const id = await usageId(request, env), u = await readUsage(env, id.uid).catch(() => null);
+  return u ? json({ enabled: true, signedIn: id.signedIn, ...u }) : json({ enabled: false });
+}
+
 // POST /api/chat -> streams the AI answer. The key never leaves this server.
 export async function onRequestPost({ request, env }) {
   if (env.LOGIN_REQUIRED === 'on' && authOn(env) && !(await signedInUser(request, env)))
@@ -429,6 +494,17 @@ export async function onRequestPost({ request, env }) {
   // Smarter answers: a code-checked number hint, and harder questions automatically get more thinking time.
   const lu = [...msgs].reverse().find(m => m.role === 'user');
   const lastText = lu ? (typeof lu.content === 'string' ? lu.content : lu.content.map(p => p.text || '').join(' ')) : '';
+  // Neo-2.0 usage limits: stop here if this person has used up today's or this week's allowance.
+  let meter = null;
+  if (tier.gen === 2 && usageOn(env)) {
+    try {
+      const id = await usageId(request, env), u = await readUsage(env, id.uid);
+      const hit = u && (u.week.used >= u.week.limit ? 'week' : u.day.used >= u.day.limit ? 'day' : null);
+      if (hit) return json({ error: `You've reached your ${hit === 'day' ? 'daily' : 'weekly'} Neo-2.0 limit (${(u[hit].limit / 1000).toLocaleString('en-US')}K tokens). It resets ${fmtReset(u[hit].resetsAt)}. You can keep chatting with Neo-1.0 Asteroid or Galaxy, or type /usage to see your usage.`, usageLimit: hit, usage: u }, 429);
+      const imgs = lu && Array.isArray(lu.content) ? lu.content.filter(p => p.type === 'image_url').length : 0;
+      meter = { uid: id.uid, input: Math.ceil(lastText.length / 4) + imgs * 260 };   // the person's own new message (images count about 260 tokens each)
+    } catch { meter = null; }   // if the usage store has a hiccup, let the message through rather than block it
+  }
   const hint = hasImg ? '' : (numericHint(lastText) || extraHints(lastText));
   const hadAnswer = msgs.length > 1 && msgs[msgs.length - 2].role === 'assistant';
   const doubt = hadAnswer && PUSHBACK.test(lastText), attempt = ATTEMPT.test(lastText), parts = multiPart(lastText);
@@ -488,12 +564,21 @@ export async function onRequestPost({ request, env }) {
             method: 'POST', signal: ctl.signal,
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + prov.key },
             body: JSON.stringify({ model, messages: [{ role: 'system', content: plan.sys }, ...plan.msgs], stream: true, max_tokens: plan.maxTok, temperature: temp,
+              ...(meter && meter.opts !== false ? { stream_options: { include_usage: true } } : {}),   // ask for exact token counts so usage limits are accurate
               ...(think && (!hasImg || /gemini/i.test(model)) ? thinkOpt(model, attempt ? 'low' : effort) : {}) })
           });
         } catch (e) {
           r = new Response(ctl.signal.aborted ? 'timed out' : 'network error', { status: 504 });   // no answer in time, or the connection failed
         } finally { clearTimeout(tm); }   // once headers arrive the stream keeps flowing; the timer only guards the wait for the first reply
-        if (r.ok) return new Response(r.body, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', ...srcHead } });
+        if (r.ok) {
+          // Neo-2.0: count the answer (output plus hidden thinking, from the provider's own count when it gives one) and the person's message.
+          const out = meter ? meterStream(r.body, (u, chars) => {
+            const pt = u && Number(u.prompt_tokens), tt = u && Number(u.total_tokens);
+            const answer = u ? (tt > pt ? tt - pt : Number(u.completion_tokens) || 0) : Math.ceil(chars / 4);
+            return addUsage(env, meter.uid, meter.input + (answer || Math.ceil(chars / 4)));
+          }) : r.body;
+          return new Response(out, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', ...srcHead } });
+        }
         if (r.status >= 500) {             // provider overloaded, down or too slow
           if (r.status !== 504 && !retried5xx && !onBackup) { retried5xx = true; await new Promise(res => setTimeout(res, 800)); continue; }
           if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }
@@ -511,6 +596,7 @@ export async function onRequestPost({ request, env }) {
           if (backup && !onBackup && backup !== model) { onBackup = true; model = backup; continue; }   // Gemini counts quota per model, so the backup may still have room
           break;
         }
+        if (r.status === 400 && meter && meter.opts !== false && /stream_options|include_usage/i.test(txt)) { meter.opts = false; continue; }   // provider does not take the token-count option: count from the text instead
         if (r.status === 400 && think && /reasoning|thinking/i.test(txt)) { think = false; continue; }   // this model rejects the thinking setting: retry without it
         if (r.status === 400 && /max_tokens|max_completion_tokens|completion tokens|output tokens/i.test(txt) && !/context length/i.test(txt) && plan.maxTok > 3000) {
           plan = { ...plan, maxTok: Math.max(3000, Math.floor(plan.maxTok / 2)) }; continue;   // this model allows shorter answers than we asked for: halve and retry
@@ -599,6 +685,7 @@ export default {
     }
     if (url.pathname === '/api/order') return request.method === 'POST' ? onOrder({ request, env }) : json({ error: 'Method not allowed' }, 405);
     if (url.pathname === '/api/auth-config') return onAuthConfig({ env });
+    if (url.pathname === '/api/usage') return onUsage({ request, env });
     // chat.neoxai.website and pricing.neoxai.website show their page at the root; home.neoxai.website shows the landing page
     const sub = url.hostname.startsWith('chat.') ? '/chat' : url.hostname.startsWith('pricing.') ? '/pricing' : null;
     if (sub && url.pathname === '/') { const u = new URL(request.url); u.pathname = sub; return env.ASSETS.fetch(new Request(u, request)); }
