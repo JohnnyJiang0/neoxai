@@ -791,8 +791,8 @@ const MODELS=[
   {id:'asteroid',name:'Neo-1.0 Asteroid',badge:'UNTIL DEC 23',d:'The builder. Writes working code and always designs it beautifully: websites, apps, games and UI with a live project preview.',ph:'Describe what to build… or type /help'},
   {id:'galaxy',name:'Neo-1.0 Galaxy',badge:'UNTIL DEC 23',d:'The thinker. Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'},
   {id:'nebula',name:'Neo-1.0 Nebula',badge:'COMING SOON',soon:true,lock:true,d:'The coach, named after the clouds where stars are born. Will lead you with hints and questions so you solve it yourself.'},
-  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'AVAILABLE DEC 23',when:'Dec 23',soon:true,lock:true,d:'The next generation of Asteroid.'},
-  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'AVAILABLE DEC 23',when:'Dec 23',soon:true,lock:true,d:'The next generation of Galaxy.'}];
+  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'NEW',d:'The coding specialist. Plans first, writes complete tested code, finds the root cause of bugs and runs Python and JavaScript right in the chat.',ph:'Describe what to build… or type /help'},
+  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'NEW',d:'The next-generation thinker. Deeper step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'}];
 let mid='asteroid'; try{ mid=localStorage.getItem('neoxai-model')||mid; }catch(e){}
 if(mid==='nova'||mid==='polaris') mid='nebula';   // earlier names of Nebula
 if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid';   // older saved choices (NeoStandard, NeoLight) become Asteroid
@@ -2543,7 +2543,7 @@ window.nxOpenPeriodic=function(s){
   const PVsoon={}; for(const id in PV2) PVsoon[id]={...MODELS.find(m=>m.id===id)};
   function setPreview(on,ids){
     for(const id of ids||Object.keys(PV2)){ const M=MODELS.find(m=>m.id===id); if(!M) continue;
-      if(on){ Object.assign(M,{lock:false,soon:false,badge:'PREVIEW',d:PV2[id].d},PV2[id].ph?{ph:PV2[id].ph}:{}); if(store.get('neoxai-model')===id) mid=id; }
+      if(on){ Object.assign(M,{lock:false,soon:false,badge:'NEW',d:PV2[id].d},PV2[id].ph?{ph:PV2[id].ph}:{}); if(store.get('neoxai-model')===id) mid=id; }
       else { Object.assign(M,PVsoon[id]); if(mid===id) mid=PV2[id].back||'asteroid'; } }
     renderModels(); }
   window.nxPreview=setPreview;
