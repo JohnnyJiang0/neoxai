@@ -672,7 +672,7 @@ table.t{margin:.7em 0 1em;font-size:14.5px;min-width:min(100%,280px)}
       </div>
       <button class="send" id="send" aria-label="Send"><i data-ic="send" data-o></i></button>
     </div>
-    <div class="note" id="note">Johnny made this AI just for fun.</div>
+    <div class="note" id="note">NeoXAI can make mistakes, so double-check important answers.</div>
   </footer>
 </div>
 
@@ -836,7 +836,7 @@ mbtn.onclick=e=>{ e.stopPropagation(); toggleMenu(!menu.classList.contains('open
 menu.onclick=e=>{ e.stopPropagation();
   const ef=e.target.closest('[data-eff]'); if(ef){ eff=ef.dataset.eff; try{localStorage.setItem('neoxai-effort',eff);}catch(x){} renderModels(); return; }   // keep the menu open so the choice is visible
   const b=e.target.closest('[data-m]'); if(!b) return;
-  const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+(m.when?' will be available on '+m.when+'.':' is coming soon.'); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); return; } if(!m||m.lock) return;
+  const m=MODELS.find(x=>x.id===b.dataset.m); if(m&&m.soon){ note.textContent=m.name+(m.when?' will be available on '+m.when+'.':' is coming soon.'); setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },3500); return; } if(!m||m.lock) return;
   if(m.id!==mid&&history.length) switchNote(m.id);   // mid-conversation switch: show it in the chat
   mid=m.id; try{localStorage.setItem('neoxai-model',mid);}catch(e){} renderModels(); toggleMenu(false); inp.focus(); };
 document.addEventListener('click',()=>toggleMenu(false));
@@ -850,7 +850,7 @@ async function ask(msgs,onText,opts){
   const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast),effort:eff})});
   if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; er.usageLimit=j.usageLimit||null; throw er; }
   try{ const sh=res.headers.get('X-Neo-Sources'); if(sh){ const si=JSON.parse(decodeURIComponent(sh)), sq=si.find(x=>x.search), pg=si.filter(x=>!x.search), ok=pg.filter(x=>x.ok).map(x=>x.host), bad=pg.filter(x=>!x.ok).map(x=>x.host);
-    note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },7000); } }catch(e){}
+    note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },7000); } }catch(e){}
   const rd=res.body.getReader(),dec=new TextDecoder(); let buf='',out='';
   for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); const L=buf.split('\n'); buf=L.pop();
     for(let l of L){ l=l.trim(); if(!l.startsWith('data:')) continue; l=l.slice(5).trim(); if(l==='[DONE]') continue;
@@ -1265,7 +1265,7 @@ $('clear').onclick=()=>newChat();
 
 /* ---------- feature gate (both models have every feature now) ---------- */
 const isLight=()=>true;   // both Neo-1.0 models have every feature
-function lock(f){ note.textContent=f+' is not available right now.'; mbtn.classList.add('on'); setTimeout(()=>{ mbtn.classList.remove('on'); note.textContent='Johnny made this AI just for fun.'; },4500); }
+function lock(f){ note.textContent=f+' is not available right now.'; mbtn.classList.add('on'); setTimeout(()=>{ mbtn.classList.remove('on'); note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },4500); }
 { const _ol=openLab; openLab=function(t,e){ if(!isLight()){ lock(t==='gl'?'The Graph Lab':'The question notebook'); return; } return _ol.apply(this,arguments); };
   const GATED={'3d':'3D shapes',code:'Coding',debug:'Coding',memory:'Memory',flash:'Flashcards',steps:'Step-by-step mode',notes:'Study notes',plan:'Study plans'}, _cmd=cmd;
   cmd=function(t){ const m=t.match(/^\/(\w+)/), k=m&&m[1].toLowerCase(); if(k&&GATED[k]&&!isLight()) return {local:'**'+GATED[k]+' is not available right now.**'}; return _cmd.apply(this,arguments); }; }
@@ -2009,7 +2009,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   '² ³ √ π ∫ ∑ ∞ ≤ ≥ ≠ ≈ ± × ÷ ° θ Δ α β λ μ σ ∈ → ⇒'.split(' ').forEach(c=>{const b=E('button','',c);b.type='button';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const s=inp.selectionStart,e=inp.selectionEnd;inp.value=inp.value.slice(0,s)+c+inp.value.slice(e);inp.selectionStart=inp.selectionEnd=s+c.length;inp.focus();inp.dispatchEvent(new Event('input'))};symp.appendChild(b)});
   const item=(ic,tx,fn)=>{const b=E('button','pmi');b.type='button';b.append(nxIcon(ic),E('span','',tx));b.onclick=e=>{e.stopPropagation();fn()};pm.appendChild(b)};
   const closePm=()=>{pm.classList.remove('open');symp.classList.remove('open')};
-  item('camera','Upload a photo',()=>{closePm();if(typeof imgCaps!=='undefined'&&imgCaps)$('pick').click();else{note.textContent='Photos are not set up on this site.';setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},3500)}});
+  item('camera','Upload a photo',()=>{closePm();if(typeof imgCaps!=='undefined'&&imgCaps)$('pick').click();else{note.textContent='Photos are not set up on this site.';setTimeout(()=>{note.textContent='NeoXAI can make mistakes, so double-check important answers.'},3500)}});
   item('file','Upload a file',()=>{closePm();fin.click()});
   item('sigma','Math signs',()=>{symp.classList.toggle('open')});
   item('calc','Calculator',()=>{closePm();openCalc('c')});
@@ -2030,7 +2030,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   pq.oninput=()=>{pi=0;pRender()};
   pq.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();pi=Math.min(items.length-1,pi+1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='ArrowUp'){e.preventDefault();pi=Math.max(0,pi-1);pRender();pl.children[pi]&&pl.children[pi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();run(pi)}};
   const openPal=()=>{pq.value='';pi=0;pRender();pd.showModal();pq.focus()};
-  const showStreak=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4500)};
+  const showStreak=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='NeoXAI can make mistakes, so double-check important answers.'},4500)};
   // The study tools live on their own page (/tools); its cards come back here as /?tool=name
   window.nxTool=n=>{const f={graph:()=>openLab('gl'),notebook:()=>openLab('nb'),calc:()=>openCalc('c'),formulas:()=>openCalc('f'),periodic:()=>window.nxOpenPeriodic(),palette:()=>openPal(),themes:()=>tdlg.showModal(),streak:showStreak}[n];if(f)f();return !!f};
   const MM=[['wrench','Tools',()=>location.href='/tools'],['brush','Themes',()=>tdlg.showModal()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['bulb','Help',()=>location.href='/help']];
@@ -2038,7 +2038,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('nxfocus')&&!document.querySelector('dialog[open]')) document.body.classList.remove('nxfocus'); }); }
   MM.forEach(m=>{const b=E('button','pmi');b.append(nxIcon(m[0]),E('span','',m[1]));m=[m[1],m[2]];b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
   more.onclick=e=>{e.stopPropagation();mm.classList.toggle('open')};document.addEventListener('click',e=>{if(!mm.contains(e.target))mm.classList.remove('open')});
-  bk.onclick=openPal;bs.onclick=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='Johnny made this AI just for fun.'},4000)};
+  bk.onclick=openPal;bs.onclick=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='NeoXAI can make mistakes, so double-check important answers.'},4000)};
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pd.open?pd.close():openPal()}});
 })();
 /* ---------- periodic table: every element explained ---------- */
@@ -2433,7 +2433,7 @@ window.nxOpenPeriodic=function(s){
     calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'});
   const pmAdd=(menuId,icon,text,fn)=>{ const menuEl=$(menuId); if(!menuEl) return null; const b=E('button','pmi'); b.type='button'; b.append(nxIcon(icon),E('span',null,text));
     b.onclick=e=>{ e.stopPropagation(); menuEl.classList.remove('open'); fn(); }; menuEl.appendChild(b); return b; };
-  const say=(t,ms)=>{ note.textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },ms||4000); };
+  const say=(t,ms)=>{ note.textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },ms||4000); };
 
   /* ---- voice input: speak your question ---- */
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2825,7 +2825,7 @@ window.nxOpenPeriodic=function(s){
     sb.auth.onAuthStateChange((ev,s)=>{ session=s; if(s&&s.user) startSync(); else stopSync(); paint();
       if(ev==='SIGNED_IN'&&d.open&&mode!=='newpw') d.close();
       if(ev==='PASSWORD_RECOVERY'){ mode='newpw'; view(); if(!d.open) d.showModal(); }
-      if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){ note.textContent=ev==='SIGNED_IN'?'Signed in as '+(window.nxUser&&window.nxUser.name||'you')+'.':'Signed out.'; setTimeout(()=>{ note.textContent='Johnny made this AI just for fun.'; },3500); } });
+      if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){ note.textContent=ev==='SIGNED_IN'?'Signed in as '+(window.nxUser&&window.nxUser.name||'you')+'.':'Signed out.'; setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },3500); } });
     if(c.required&&!session) setTimeout(()=>openAuth('Sign in to start chatting with NeoXAI.'),400); }
   window.nxAuthStart=start;   // also used for testing
   fetch('/api/auth-config').then(r=>r.ok?r.json():null).then(start).catch(()=>{});
