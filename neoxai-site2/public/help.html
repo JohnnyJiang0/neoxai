@@ -111,10 +111,13 @@ h2 b,.ph h1 b{background:linear-gradient(110deg,var(--fg) 38%,color-mix(in srgb,
 .stepc .num{font-size:12px;letter-spacing:3px;color:var(--dim)}
 .stepc i{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bubble);font-size:22px;margin:12px 0 14px;font-style:normal}
 .stepc b{display:block;font-size:18px;margin-bottom:4px}.stepc p{margin:0;color:var(--dim)}
-.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .mod{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--glass);backdrop-filter:blur(12px)}
 .mod b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mod p{margin:6px 0 0;color:var(--dim);font-size:14px}
 .mod.soon{opacity:.6}
+.mod.flag{grid-column:1/-1;border-color:color-mix(in srgb,var(--fg) 35%,transparent);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--fg) 10%,transparent),transparent 60%),var(--glass)}
+.mod.flag b{font-size:18px}
+.lead.small{font-size:13px;margin-top:14px}
 .find{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);padding:4px 6px 4px 18px;margin:0 0 16px;max-width:520px}
 .find:focus-within{border-color:var(--fg);box-shadow:0 0 30px var(--line)}
 .find input{flex:1;font:inherit;font-size:16px;color:var(--fg);background:none;border:0;outline:0;padding:10px 0}
@@ -142,7 +145,7 @@ kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1p
   <div class="ph"><h1><b>HELP</b></h1><p class="tag">Get the most out of NeoXAI</p></div>
   <div class="wrap">
     <section class="steps3" aria-label="Getting started">
-      <div class="stepc"><div class="num">STEP 1</div><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></i><b>Pick a model</b><p>Tap the model name above the message box. Asteroid builds things, Galaxy thinks things through.</p></div>
+      <div class="stepc"><div class="num">STEP 1</div><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></i><b>Pick a model</b><p>Tap the model name next to the message box. Blackhole does everything, Asteroid builds things, Galaxy thinks things through.</p></div>
       <div class="stepc"><div class="num">STEP 2</div><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></i><b>Ask anything</b><p>Type a question, attach a photo of a problem, or type <kbd>/</kbd> to see every command.</p></div>
       <div class="stepc"><div class="num">STEP 3</div><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg></i><b>Sign in, if you like</b><p>Signing in with Google or email keeps your chats in sync on all your devices. It’s optional.</p></div>
     </section>
@@ -150,12 +153,12 @@ kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1p
     <section class="sect" id="models">
       <h2>The <b>models</b></h2>
       <div class="mods">
-        <div class="mod"><b>Neo-1.0 Asteroid <span class="chip2">BUILDER</span></b><p>Writes working code and good-looking websites, apps, games and UI, with a live project preview. Available until 23 December.</p></div>
-        <div class="mod"><b>Neo-1.0 Galaxy <span class="chip2">THINKER</span></b><p>Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks. Available until 23 December.</p></div>
+        <div class="mod flag"><b>Neo-1.0 Blackhole <span class="chip2">FLAGSHIP</span></b><p>The most powerful NeoXAI model. Builds like Asteroid and reasons like Galaxy in one, always thinking at Max and checking its own answers.</p></div>
+        <div class="mod"><b>Neo-2.5 Asteroid <span class="chip2">BUILDER</span></b><p>Plans first, writes complete tested code and designs websites, apps and games with a live preview. Finds the root cause of bugs and runs Python and JavaScript in the chat.</p></div>
+        <div class="mod"><b>Neo-2.5 Galaxy <span class="chip2">THINKER</span></b><p>Deep step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.</p></div>
         <div class="mod soon"><b>Neo-1.0 Nebula <span class="chip2 off">SOON</span></b><p>A coach that leads you with hints and questions so you solve it yourself.</p></div>
-        <div class="mod"><b>Neo-2.0 Asteroid <span class="chip2">NEW</span></b><p>The coding specialist. Plans first, writes complete tested code, finds the root cause of bugs and runs Python and JavaScript right in the chat.</p></div>
-        <div class="mod"><b>Neo-2.0 Galaxy <span class="chip2">NEW</span></b><p>The next-generation thinker. Deeper step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.</p></div>
       </div>
+      <p class="lead small">Neo-1.0 Asteroid and Galaxy are outdated but still work, with no usage limit. Find them under <b>Show outdated models</b> at the bottom of the model menu.</p>
     </section>
 
     <section class="sect" id="commands">
@@ -180,14 +183,15 @@ kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1p
 
     <section class="sect faq" id="faq">
       <h2>Common <b>questions</b></h2>
-      <details><summary>Is NeoXAI free?</summary><p>Yes. Chatting on the website is completely free and always will be. Neo-2.0 has a fair-use limit per day and per week (see below). Paid plans on the pricing page are only for the API, and they aren’t for sale yet.</p></details>
-      <details><summary>Can I use Neo-2.0 Asteroid and Galaxy now?</summary><p>Yes. Both are available to everyone; pick them in the model menu next to the message box. Neo-1.0 Asteroid and Neo-1.0 Galaxy stay available until 23 December.</p></details>
-      <details><summary>Does Neo-2.0 have a usage limit?</summary><p>Yes, a fair-use limit so everyone gets a fast answer. It counts your messages and Neo-2.0’s answers, and resets every day at 01:00 Danish time (midnight UTC) and every Monday. Type <code>/usage</code> while using a Neo-2.0 model to see how much you have left. Sign in to keep your usage on your account.</p></details>
+      <details><summary>Is NeoXAI free?</summary><p>Yes. Chatting on the website is completely free and always will be. Blackhole and Neo-2.5 share a fair-use limit per day and per week (see below). Paid plans on the pricing page are only for the API, and they aren’t for sale yet.</p></details>
+      <details><summary>What happened to Neo-2.0 and Neo-1.0?</summary><p>Neo-2.0 Asteroid and Galaxy were upgraded to Neo-2.5, so your chats carry on with the new versions. Neo-1.0 Asteroid and Galaxy are outdated but still work: open the model menu and choose <b>Show outdated models</b>.</p></details>
+      <details><summary>Which model should I pick?</summary><p>Not sure? Pick <b>Blackhole</b>: it handles code and math equally well. Pick <b>Asteroid</b> when you mainly want to build a website, app or game, and <b>Galaxy</b> for homework, proofs and research.</p></details>
+      <details><summary>Is there a usage limit?</summary><p>Blackhole, Neo-2.5 Asteroid and Neo-2.5 Galaxy share a fair-use limit so everyone gets a fast answer. It counts your messages and their answers, and resets every day at 01:00 Danish time (midnight UTC) and every Monday. Type <code>/usage</code> while using one of them to see how much you have left. When you run out, Neo-1.0 Asteroid and Galaxy keep working. Sign in to keep your usage on your account.</p></details>
       <details><summary>Do I need an account?</summary><p>No. Without an account your chats are saved in this browser only. Sign in with Google or email to keep them in sync across your devices.</p></details>
       <details><summary>How do I get my chats on another device?</summary><p>Sign in with the same account on both devices. Your chats sync on their own; you can also choose “Sync now” in the account menu (tap your initial, top right).</p></details>
       <details><summary>How do I delete a chat?</summary><p>Delete it from the sidebar. If you’re signed in, it’s removed from your other devices too.</p></details>
       <details><summary>Can I upload a photo of a problem?</summary><p>Yes. Use the plus button next to the message box to add photos or files.</p></details>
-      <details><summary>The answer looks wrong. What now?</summary><p>AI can make mistakes, so check important answers. Ask it to check its work, try <code>/steps</code> to see every step, or switch to Galaxy for careful reasoning.</p></details>
+      <details><summary>The answer looks wrong. What now?</summary><p>AI can make mistakes, so check important answers. Ask it to check its work, try <code>/steps</code> to see every step, or switch to Blackhole or Galaxy for careful reasoning.</p></details>
       <details><summary>My internet provider shows a warning before the site opens</summary><p>Some network filters warn about every brand-new website. NeoXAI is safe; we’ve asked the filter companies to review it. Until they do, choose the option to continue to the site.</p></details>
       <details><summary>What do you do with my data?</summary><p>Read the <a href="/privacy">privacy policy</a>. In short: we don’t sell anything or show ads, and signed-in chats can be read only by your account.</p></details>
     </section>
@@ -264,7 +268,7 @@ init();
 <script>
 /* every chat command, with live search */
 (function(){
-  const C=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them'],['/graph','sin(x)','Draw a function'],['/calc','3*(4+5)^2','Calculate instantly'],['/quiz','fractions','Make a 5-question quiz'],['/flash','topic','Make flashcards'],['/steps','problem','Walk through it step by step'],['/explain','topic','Explain it simply'],['/hint','problem','A hint, not the answer'],['/code','python reverse a string','Write code and explain it'],['/debug','paste your code','Find and fix a bug'],['/memory','','See what NeoXAI remembers about you'],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin'],['/stats','4, 8, 15, 16, 23','Mean, median, mode and spread'],['/factor','360','Prime factors of a number'],['/convert','5 km to miles','Convert units'],['/notes','','Study notes from this chat'],['/plan','fractions','Make a study plan'],['/notebook','','Open your question notebook'],['/lab','a*x^2 + b*x + c','Open the adjustable graph'],['/periodic','Fe','Open the periodic table'],['/export','','Save this chat as a file'],['/clear','','Start a new chat'],['/help','','Show all commands'],['/fraction','3/4 + 5/6','Exact fraction math'],['/gcd','12 18','Greatest common divisor and least common multiple'],['/prime','97','Is it prime? Next and previous prime'],['/percent','15 of 80','Percent of, out of, and change'],['/base','255 to 2','Convert between number bases'],['/table','7','Times table'],['/random','1 100','Random number, dice or coin'],['/timer','25','Focus timer in minutes'],['/system','2x + y = 5, x - y = 1','Solve a system of equations exactly'],['/run','print(2**10)','Run Python code right in the chat'],['/usage','','See your Neo-2.0 usage for today and this week']];
+  const C=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them'],['/graph','sin(x)','Draw a function'],['/calc','3*(4+5)^2','Calculate instantly'],['/quiz','fractions','Make a 5-question quiz'],['/flash','topic','Make flashcards'],['/steps','problem','Walk through it step by step'],['/explain','topic','Explain it simply'],['/hint','problem','A hint, not the answer'],['/code','python reverse a string','Write code and explain it'],['/debug','paste your code','Find and fix a bug'],['/memory','','See what NeoXAI remembers about you'],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin'],['/stats','4, 8, 15, 16, 23','Mean, median, mode and spread'],['/factor','360','Prime factors of a number'],['/convert','5 km to miles','Convert units'],['/notes','','Study notes from this chat'],['/plan','fractions','Make a study plan'],['/notebook','','Open your question notebook'],['/lab','a*x^2 + b*x + c','Open the adjustable graph'],['/periodic','Fe','Open the periodic table'],['/export','','Save this chat as a file'],['/clear','','Start a new chat'],['/help','','Show all commands'],['/fraction','3/4 + 5/6','Exact fraction math'],['/gcd','12 18','Greatest common divisor and least common multiple'],['/prime','97','Is it prime? Next and previous prime'],['/percent','15 of 80','Percent of, out of, and change'],['/base','255 to 2','Convert between number bases'],['/table','7','Times table'],['/random','1 100','Random number, dice or coin'],['/timer','25','Focus timer in minutes'],['/system','2x + y = 5, x - y = 1','Solve a system of equations exactly'],['/run','print(2**10)','Run Python code right in the chat'],['/usage','','See your Blackhole and Neo-2.5 usage for today and this week']];
   const box=$('cmds'),q=$('q'),cnt=$('cnt'),none=$('none2');
   const cards=C.map(([c,ex,d])=>{const a=document.createElement('div');a.className='cmd';const k=document.createElement('code');k.textContent=c;const s=document.createElement('span');s.textContent=d;a.append(k,s);
     if(ex){const m=document.createElement('small');m.textContent=c+' '+ex;a.append(m)}a.dataset.k=(c+' '+d+' '+ex).toLowerCase();box.append(a);return a});

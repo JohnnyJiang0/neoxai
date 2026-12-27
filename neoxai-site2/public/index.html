@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NeoXAI Math</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <meta name="description" content="NeoXAI Math: a math tutor that explains, draws graphs, makes quizzes and reads photos.">
@@ -114,6 +115,8 @@ table.xt{border-collapse:collapse;font-size:13px;min-width:100%}
 .mmenu{position:absolute;right:0;bottom:calc(100% + 16px);width:min(300px,78vw);display:none;flex-direction:column;gap:4px;padding:8px;
   background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:5}
 .mmenu.open{display:flex}
+.mmenu{max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}   /* tall lists (outdated models shown) scroll instead of running off the screen */
+.mmenu>*{flex-shrink:0}
 .mopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:0;background:none;cursor:pointer;font-size:14px}
 .mopt:hover,.mopt.on{background:var(--bubble)}
 .mopt b{display:block;font-weight:600;font-size:14px}
@@ -129,6 +132,8 @@ table.xt{border-collapse:collapse;font-size:13px;min-width:100%}
 .meff-row button:hover{color:var(--fg)}
 .meff-row button.on{background:var(--fg);color:var(--bg);font-weight:700}
 .meff p{margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.4}
+.meff.fixed .meff-row{opacity:.4;pointer-events:none}
+.nw.nwold{background:none;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
 #mname .meffl{color:var(--dim);font-weight:500}
 .msg.nxusage{width:min(440px,88%)}
 .nxusage .uh{font-weight:800;font-size:15px}
@@ -647,7 +652,7 @@ table.t{margin:.7em 0 1em;font-size:14.5px;min-width:min(100%,280px)}
   <main id="chat">
     <div class="hero" id="hero">
       <h2><b>NEO</b>X<b>AI</b></h2>
-      <p>Your math tutor. Explains, draws and reads photos.</p>
+      <p>Math, code and big questions. Explains, draws, builds and reads photos.</p>
       <div class="chips">
         <button class="chip">Show me how y = x^2 - 4 looks</button>
         <button class="chip">Explain the Pythagorean theorem with a drawing</button>
@@ -668,7 +673,7 @@ table.t{margin:.7em 0 1em;font-size:14.5px;min-width:min(100%,280px)}
       <textarea id="in" rows="1" placeholder="Ask a math question… or type /help"></textarea>
       <div class="mwrap">
         <div class="mmenu" id="mmenu" role="menu"></div>
-        <button class="btn mbtn" id="models" aria-haspopup="menu" aria-expanded="false"><span id="mname">Neo-1.0 Asteroid</span><span class="nw" id="mnew">NEW</span><span class="car"><i data-ic="chev" data-o></i></span></button>
+        <button class="btn mbtn" id="models" aria-haspopup="menu" aria-expanded="false"><span id="mname">Neo-2.5 Asteroid</span><span class="nw" id="mnew">NEW</span><span class="car"><i data-ic="chev" data-o></i></span></button>
       </div>
       <button class="send" id="send" aria-label="Send"><i data-ic="send" data-o></i></button>
     </div>
@@ -788,38 +793,45 @@ let history=[],busy=false,sample=null;
 
 /* ---------- models ---------- */
 const MODELS=[
-  {id:'asteroid',name:'Neo-1.0 Asteroid',badge:'UNTIL DEC 23',d:'The builder. Writes working code and always designs it beautifully: websites, apps, games and UI with a live project preview.',ph:'Describe what to build… or type /help'},
-  {id:'galaxy',name:'Neo-1.0 Galaxy',badge:'UNTIL DEC 23',d:'The thinker. Careful step-by-step reasoning for math, science and big questions, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'},
+  {id:'blackhole',name:'Neo-1.0 Blackhole',badge:'FLAGSHIP',isNew:true,d:'The most powerful model. Builds like Asteroid and reasons like Galaxy, always thinking at Max with its own answer checks.',ph:'Ask anything or describe what to build…'},
+  {id:'asteroid2',name:'Neo-2.5 Asteroid',badge:'NEW',d:'The builder. Plans first, writes complete tested code and designs websites, apps and games with a live preview. Runs Python and JavaScript in the chat.',ph:'Describe what to build… or type /help'},
+  {id:'galaxy2',name:'Neo-2.5 Galaxy',badge:'NEW',d:'The thinker. Deep step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'},
   {id:'nebula',name:'Neo-1.0 Nebula',badge:'COMING SOON',soon:true,lock:true,d:'The coach, named after the clouds where stars are born. Will lead you with hints and questions so you solve it yourself.'},
-  {id:'asteroid2',name:'Neo-2.0 Asteroid',badge:'NEW',d:'The coding specialist. Plans first, writes complete tested code, finds the root cause of bugs and runs Python and JavaScript right in the chat.',ph:'Describe what to build… or type /help'},
-  {id:'galaxy2',name:'Neo-2.0 Galaxy',badge:'NEW',d:'The next-generation thinker. Deeper step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help'}];
-let mid='asteroid'; try{ mid=localStorage.getItem('neoxai-model')||mid; }catch(e){}
+  {id:'asteroid',name:'Neo-1.0 Asteroid',old:true,badge:'OUTDATED',d:'The first builder. Still works, with no usage limit.',ph:'Describe what to build… or type /help'},
+  {id:'galaxy',name:'Neo-1.0 Galaxy',old:true,badge:'OUTDATED',d:'The first thinker. Still works, with no usage limit.',ph:'Ask a math question… or type /help'}];
+const GEN2=new Set(['asteroid2','galaxy2','blackhole']);   // these share the daily and weekly usage limit
+let mid='asteroid2'; try{ mid=localStorage.getItem('neoxai-model')||mid;
+  if(!localStorage.getItem('neoxai-25')){ localStorage.setItem('neoxai-25','1'); if(mid==='asteroid'||mid==='galaxy'){ mid+='2'; localStorage.setItem('neoxai-model',mid); } } }catch(e){}   // one-time move from Neo-1.0 to Neo-2.5 when 2.5 launched; people can still pick Neo-1.0 again
 if(mid==='nova'||mid==='polaris') mid='nebula';   // earlier names of Nebula
-if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid';   // older saved choices (NeoStandard, NeoLight) become Asteroid
+if(!MODELS.some(m=>m.id===mid&&!m.lock)) mid='asteroid2';   // older saved choices (NeoStandard, NeoLight) become Neo-2.5 Asteroid
 const OLD=[{name:'NeoStandard 1.0',d:'Fast answers, graphs, quizzes and photo problems.'},{name:'NeoLight 1.5',d:'Everything: code files, Graph Lab, notebook, memory, 3D and step-by-step.'},{name:'Neo-2.7 Research Tester',d:'Research test build.',tag:'UNAVAILABLE',note:'Unavailable and outdated.'}];
-let showOld=false;
+let showOld=!!(MODELS.find(m=>m.id===mid)||{}).old;   // open the outdated list when one of them is the current model
 const curModel=()=>MODELS.find(m=>m.id===mid), mbtn=$('models'), menu=$('mmenu');
-/* Effort picker: how long the AI thinks. Auto decides per question (Neo-2.0 uses Max on Auto). Sent to the server with each message. */
+/* Effort picker: how long the AI thinks. Auto decides per question (Neo-2.5 uses Max on Auto, Blackhole always uses Max). Sent to the server with each message. */
 const EFFORTS=[['auto','Auto','Picks the thinking time for each question.'],['low','Low','Fastest replies, light thinking.'],['medium','Medium','Balanced speed and depth.'],['high','High','Thinks longer for harder problems.'],['max','Max','Deepest thinking plus a private second check. Slowest.']];
 let eff='auto'; try{ const s=localStorage.getItem('neoxai-effort'); if(EFFORTS.some(x=>x[0]===s)) eff=s; }catch(e){}
-const is2=()=>/2$/.test(mid);
+const is2=()=>GEN2.has(mid);
 function renderModels(){
-  const nm=$('mname'); nm.textContent=curModel().name; if(eff!=='auto'){ const el=document.createElement('span'); el.className='meffl'; el.textContent=' · '+EFFORTS.find(x=>x[0]===eff)[1]; nm.appendChild(el); }
+  const nm=$('mname'); nm.textContent=curModel().name; if(eff!=='auto'&&mid!=='blackhole'){ const el=document.createElement('span'); el.className='meffl'; el.textContent=' · '+EFFORTS.find(x=>x[0]===eff)[1]; nm.appendChild(el); }
   $('mnew').hidden=!curModel().isNew; inp.placeholder=curModel().ph||inp.placeholder; menu.textContent='';
-  for(const m of MODELS){
+  const opt=m=>{
     const b=document.createElement('button'); b.className='mopt'+(m.lock?' lock':'')+(m.soon?' soon':'')+(m.id===mid?' on':'');
     b.dataset.m=m.id; b.setAttribute('role','menuitem'); if(m.lock) b.setAttribute('aria-disabled','true');
     const info=document.createElement('div'), n=document.createElement('b'), s=document.createElement('span'), ic=document.createElement('div');
-    n.textContent=m.name; if(m.badge||m.isNew){ const nw=document.createElement('em'); nw.className='nw'+(m.isNew?'':' nw2'); nw.textContent=m.badge||'NEW'; n.appendChild(nw); } s.textContent=m.d; info.append(n,s);
+    n.textContent=m.name; if(m.badge||m.isNew){ const nw=document.createElement('em'); nw.className='nw'+(m.isNew?'':' nw2')+(m.old?' nwold':''); nw.textContent=m.badge||'NEW'; n.appendChild(nw); } s.textContent=m.d; info.append(n,s);
     ic.className='ic'; ic.innerHTML=m.lock?ICo('lock'):(m.id===mid?ICo('check'):'');
     b.append(info,ic); menu.appendChild(b);
-  }
+  };
+  MODELS.filter(m=>!m.old).forEach(opt);   // Neo-1.0 Asteroid and Galaxy sit under "Show outdated models", below the effort picker
   { const box=document.createElement('div'); box.className='meff'; box.setAttribute('role','group'); box.setAttribute('aria-label','Effort');
-    const cur=EFFORTS.find(x=>x[0]===eff), t=document.createElement('div'); t.className='meff-t'; const tb=document.createElement('b'); tb.textContent='Effort'; t.append(tb,cur[1]);
+    const cur=EFFORTS.find(x=>x[0]===eff), t=document.createElement('div'); t.className='meff-t'; const tb=document.createElement('b'); tb.textContent='Effort'; t.append(tb,mid==='blackhole'?'Max':cur[1]);
     const row=document.createElement('div'); row.className='meff-row';
-    for(const [id,label] of EFFORTS){ const e=document.createElement('button'); e.type='button'; e.dataset.eff=id; e.textContent=label; e.setAttribute('aria-pressed',id===eff); if(id===eff) e.className='on'; row.appendChild(e); }
-    const p=document.createElement('p'); p.textContent=eff==='auto'&&is2()?'Neo-2.0 always thinks at Max on Auto.':cur[2];
+    const sel=mid==='blackhole'?'max':eff;
+    for(const [id,label] of EFFORTS){ const e=document.createElement('button'); e.type='button'; e.dataset.eff=id; e.textContent=label; e.setAttribute('aria-pressed',id===sel); if(id===sel) e.className='on'; row.appendChild(e); }
+    const p=document.createElement('p'); p.textContent=mid==='blackhole'?'Blackhole always thinks at Max.':eff==='auto'&&is2()?'Neo-2.5 always thinks at Max on Auto.':cur[2];
+    if(mid==='blackhole') box.classList.add('fixed');
     box.append(t,row,p); menu.appendChild(box); }
+  if(showOld) MODELS.filter(m=>m.old).forEach(opt);
   if(showOld) for(const m of OLD){
     const b=document.createElement('button'); b.className='mopt lock'; b.setAttribute('role','menuitem'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1;
     const info=document.createElement('div'), n=document.createElement('b'), s=document.createElement('span'), ic=document.createElement('div');
@@ -864,17 +876,17 @@ function add(role,text,imgs){ const h=$('hero'); if(h) h.remove();
   if(imgs&&imgs.length) d.appendChild(document.createElement('br'));
   d.appendChild(document.createTextNode(text));
   chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d; }
-// /usage: a card with this person's Neo-2.0 usage for today and this week (display only, never saved or sent to the AI).
+// /usage: a card with this person's Neo-2.5 and Blackhole usage for today and this week (display only, never saved or sent to the AI).
 async function showUsage(){
   const b=add('bot',''); b.classList.add('nxusage');
-  if(!/2$/.test(mid)){ render(b,'**/usage** is only available on Neo-2.0 models. Switch to Neo-2.0 Asteroid or Neo-2.0 Galaxy in the model menu to see your usage limits.'); return; }
+  if(!is2()){ render(b,'**/usage** shows the shared limit for Neo-1.0 Blackhole, Neo-2.5 Asteroid and Neo-2.5 Galaxy. Neo-1.0 Asteroid and Galaxy have no limit. Switch to one of those three in the model menu to see your usage.'); return; }
   b.textContent='Checking your usage…';
   let j=null; try{ const r=await fetch('/api/usage',{headers:{...(window.nxAuthHeader?window.nxAuthHeader():{})}}); j=await r.json(); }catch(e){}
   if(!j||!j.enabled){ b.textContent='Usage limits are not switched on right now.'; return; }
   const K=n=>n>=1e6?(n/1e6).toFixed(n%1e6?2:0).replace(/\.?0+$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
   const when=t=>{ const ms=t-Date.now(); if(ms<864e5){ const h=Math.floor(ms/36e5),m=Math.max(1,Math.ceil(ms%36e5/6e4)); return 'Resets in '+(h?h+' hr ':'')+m+' min'; }
     return 'Resets '+new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}); };
-  b.textContent=''; const h=document.createElement('div'); h.className='uh'; h.textContent='Neo-2.0 usage'; b.appendChild(h);
+  b.textContent=''; const h=document.createElement('div'); h.className='uh'; h.textContent='Neo-2.5 and Blackhole usage'; b.appendChild(h);
   for(const [k,label] of [['day','Today'],['week','This week']]){ const u=j[k], pct=Math.min(100,Math.round(u.used/u.limit*100));
     const row=document.createElement('div'); row.className='urow';
     const t=document.createElement('div'); t.className='ut'; const tl=document.createElement('b'); tl.textContent=label; const tp=document.createElement('span'); tp.textContent=pct+'% used'; t.append(tl,tp);
@@ -882,7 +894,7 @@ async function showUsage(){
     const fill=document.createElement('i'); fill.style.width=Math.max(pct,u.used?1:0)+'%'; if(pct>=100) fill.className='full'; else if(pct>=80) fill.className='warn'; bar.appendChild(fill);
     const s=document.createElement('div'); s.className='us'; s.textContent=K(u.used)+' of '+K(u.limit)+' tokens · '+when(u.resetsAt);
     row.append(t,bar,s); b.appendChild(row); }
-  const f=document.createElement('div'); f.className='ufoot'; f.textContent='Counts your messages and Neo-2.0’s answers, including its hidden thinking. '+(j.signedIn?'Tracked on your account.':'Tracked for this network. Sign in to keep usage with your account.')+' Neo-1.0 models have no limit.'; b.appendChild(f);
+  const f=document.createElement('div'); f.className='ufoot'; f.textContent='Counts your messages and the answers from Blackhole and Neo-2.5, including their hidden thinking. '+(j.signedIn?'Tracked on your account.':'Tracked for this network. Sign in to keep usage with your account.')+' Neo-1.0 models have no limit.'; b.appendChild(f);
   chat.scrollTop=chat.scrollHeight; }
 // A divider line in the chat that says which model the conversation switched to (display only, never sent to the AI).
 function switchNote(id){ const m=MODELS.find(x=>x.id===id); if(!m) return;
@@ -900,7 +912,7 @@ async function send(text,isAuto){
   const um={role:'user',content:text,model:mid}; if(ims.length) um.imgs=ims.map(p=>p.thumb); history.push(um); add('user',text,um.imgs); pend=[]; drawPrev();
   const lr=cm&&cm.local!==undefined?cm.local:(ims.length?null:auto(text));
   if(lr){ const lb=add('bot',''); render(lb,lr); history.push({role:'assistant',content:lr}); persist(); addTools(lb,lr); chat.scrollTop=chat.scrollHeight; busy=false; sendBtn.disabled=!sample; inp.focus(); return; }
-  const b=add('bot',''); b.classList.add('think'); const dotsEl=document.createElement('span'); dotsEl.className='nx-dots'; dotsEl.innerHTML='<i></i><i></i><i></i><span></span>'; b.appendChild(dotsEl); const dsay=(mid==='asteroid2'?['Reading the code','Planning the solution','Writing the code','Reviewing for bugs']:(mid==='galaxy'||mid==='galaxy2')?['Thinking deeply','Exploring the idea','Checking each step','Double-checking']:mid==='nebula'?['Reading your question','Finding a good hint','Choosing the next step','Almost there']:['Thinking','Working it out','Checking the answer','Almost there']).map(x=>x+'…'); let dn=0; dotsEl.lastChild.textContent=dsay[0]; const dt=setInterval(()=>{ dn=Math.min(dn+1,dsay.length-1); dotsEl.lastChild.textContent=dsay[dn]; },2600); const stopDots=()=>{ clearInterval(dt); b.classList.remove('think'); };
+  const b=add('bot',''); b.classList.add('think'); const dotsEl=document.createElement('span'); dotsEl.className='nx-dots'; dotsEl.innerHTML='<i></i><i></i><i></i><span></span>'; b.appendChild(dotsEl); const dsay=(mid==='blackhole'?['Pulling in every detail','Planning the answer','Working it out','Checking it twice']:mid==='asteroid2'?['Reading the code','Planning the solution','Writing the code','Reviewing for bugs']:(mid==='galaxy'||mid==='galaxy2')?['Thinking deeply','Exploring the idea','Checking each step','Double-checking']:mid==='nebula'?['Reading your question','Finding a good hint','Choosing the next step','Almost there']:['Thinking','Working it out','Checking the answer','Almost there']).map(x=>x+'…'); let dn=0; dotsEl.lastChild.textContent=dsay[0]; const dt=setInterval(()=>{ dn=Math.min(dn+1,dsay.length-1); dotsEl.lastChild.textContent=dsay[dn]; },2600); const stopDots=()=>{ clearInterval(dt); b.classList.remove('think'); };
   const hh=history.slice(-30); while(hh.length&&hh[0].role!=='user') hh.shift();
   const urls=(await Promise.all(ims.map(p=>shrink(p.file).catch(()=>null)))).filter(Boolean);
   const msgs=hh.map(m=>{ let c=m.content; if(m.imgs&&m.imgs.length) c=(m===um?'The person attached '+m.imgs.length+' photo(s) of a question. Read the photo carefully, say what the problem is, then solve it step by step. ':'[Earlier the person sent a photo.] ')+c;
@@ -935,7 +947,7 @@ async function send(text,isAuto){
   $('nxstop').hidden=true; ctl=null;
   busy=false; sendBtn.disabled=!sample; inp.focus();
   // Auto-repair: if the page or script Asteroid just wrote does not even parse, send it back for a fix (at most twice in a row).
-  if(okDone&&(mid==='asteroid'||mid==='asteroid2')){ if(!isAuto) autoN=0; const fm=b._files||new Map(), se=syntaxErrs(fm); if(se.length&&autoN<2){ autoN++; setTimeout(()=>send('Auto-fix: '+fixPrompt('your code',se,fm.size>1),true),500); } }
+  if(okDone&&(mid==='asteroid'||mid==='asteroid2'||mid==='blackhole')){ if(!isAuto) autoN=0; const fm=b._files||new Map(), se=syntaxErrs(fm); if(se.length&&autoN<2){ autoN++; setTimeout(()=>send('Auto-fix: '+fixPrompt('your code',se,fm.size>1),true),500); } }
 }
 sendBtn.onclick=()=>send();
 inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
@@ -1232,7 +1244,7 @@ function cmd(t){ const m=t.match(/^\/(\w+)\s*([\s\S]*)$/); if(!m) return null; c
   return null; }
 function exportChat(){ const t=history.map(m=>(m.role==='user'?'## You\n':'## NeoXAI\n')+m.content).join('\n\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'})); a.download='neoxai-chat.md'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('exp').onclick=exportChat;
-const CMDS=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them',1],['/graph','sin(x)','Draw a function',1],['/calc','3*(4+5)^2','Calculate instantly',1],['/quiz','fractions','Make a 5-question quiz',1],['/flash','topic','Make flashcards',1],['/steps','problem','Walk through it step by step',1],['/explain','topic','Explain it simply',1],['/hint','problem','A hint, not the answer',1],['/code','python reverse a string','Write code and explain it',1],['/debug','paste your code','Find and fix a bug',1],['/memory','','See what I remember about you',0],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin',1],['/stats','4, 8, 15, 16, 23','Mean, median, mode, spread',1],['/factor','360','Prime factors of a number',1],['/convert','5 km to miles','Convert units',1],['/notes','','Study notes from this chat',0],['/plan','fractions','Make a study plan',1],['/notebook','','Open your question notebook',0],['/lab','a*x^2 + b*x + c','Open the adjustable graph',1],['/periodic','Fe','Open the periodic table',1],['/export','','Save this chat as a file',0],['/clear','','Start a new chat',0],['/usage','','See your Neo-2.0 usage limits',0],['/help','','Show all commands',0]];
+const CMDS=[['/solve','x^2 - 5x + 6 = 0','Find the roots and plot them',1],['/graph','sin(x)','Draw a function',1],['/calc','3*(4+5)^2','Calculate instantly',1],['/quiz','fractions','Make a 5-question quiz',1],['/flash','topic','Make flashcards',1],['/steps','problem','Walk through it step by step',1],['/explain','topic','Explain it simply',1],['/hint','problem','A hint, not the answer',1],['/code','python reverse a string','Write code and explain it',1],['/debug','paste your code','Find and fix a bug',1],['/memory','','See what I remember about you',0],['/3d','cylinder r=3 h=5','Show a 3D shape you can spin',1],['/stats','4, 8, 15, 16, 23','Mean, median, mode, spread',1],['/factor','360','Prime factors of a number',1],['/convert','5 km to miles','Convert units',1],['/notes','','Study notes from this chat',0],['/plan','fractions','Make a study plan',1],['/notebook','','Open your question notebook',0],['/lab','a*x^2 + b*x + c','Open the adjustable graph',1],['/periodic','Fe','Open the periodic table',1],['/export','','Save this chat as a file',0],['/clear','','Start a new chat',0],['/usage','','See your Neo-2.5 and Blackhole usage',0],['/help','','Show all commands',0]];
 const cbox=$('nxcmd'); let cl=[],ci=0;
 function cHide(){ cbox.classList.remove('open'); cl=[]; }
 function cShow(){ const v=inp.value.toLowerCase(); if(!/^\/\S*$/.test(v)){ cHide(); return; }
@@ -1264,7 +1276,7 @@ $('clear').onclick=()=>newChat();
 
 
 /* ---------- feature gate (both models have every feature now) ---------- */
-const isLight=()=>true;   // both Neo-1.0 models have every feature
+const isLight=()=>true;   // every model has every feature
 function lock(f){ note.textContent=f+' is not available right now.'; mbtn.classList.add('on'); setTimeout(()=>{ mbtn.classList.remove('on'); note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },4500); }
 { const _ol=openLab; openLab=function(t,e){ if(!isLight()){ lock(t==='gl'?'The Graph Lab':'The question notebook'); return; } return _ol.apply(this,arguments); };
   const GATED={'3d':'3D shapes',code:'Coding',debug:'Coding',memory:'Memory',flash:'Flashcards',steps:'Step-by-step mode',notes:'Study notes',plan:'Study plans'}, _cmd=cmd;
@@ -1545,7 +1557,7 @@ function openViewer(files,start,ast,mode0){ if(!PV) PV=buildPanel(); PV.show(fil
 
 function fileCard(name,body){
   name=name.replace(/[\\\/]/g,'-'); if(!/\.\w+$/.test(name)) name+='.txt';
-  const ext=extOf(name), lang=langOf(name), ast=mid==='asteroid'||mid==='asteroid2', files=curFiles||new Map(); files.set(name,body); if(PV) PV.refresh(files);
+  const ext=extOf(name), lang=langOf(name), ast=mid==='asteroid'||mid==='asteroid2'||mid==='blackhole', files=curFiles||new Map(); files.set(name,body); if(PV) PV.refresh(files);
   const lines=body.split('\n').length, size=body.length<1024?body.length+' B':(body.length/1024).toFixed(1)+' KB';
   const kind={html:'Web page',css:'Stylesheet',js:'JavaScript',py:'Python',json:'JSON',md:'Markdown',txt:'Text',svg:'Image'}[lang]||ext.toUpperCase();
   const se=(lang==='js'||lang==='html')?syntaxErrs(new Map([[name,body]])):[];
@@ -2529,25 +2541,7 @@ window.nxOpenPeriodic=function(s){
   addEventListener('keydown',e=>{ if(e.key!=='?'||e.metaKey||e.ctrlKey) return; const a=document.activeElement;
     if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)||document.querySelector('dialog[open]')) return; e.preventDefault(); kd.showModal(); });
 
-  /* ================= Neo-2.0 Asteroid and Galaxy (private preview) ================= */
-  // The public sees "coming soon". Open the page once with ?preview=asteroid2, ?preview=galaxy2 or ?preview=2.0 (both)
-  // to unlock on this device; ?preview=off locks them again.
-  const PK='neoxai-preview';
-  const PV2={
-    asteroid2:{d:'The coding specialist. Plans first, writes complete tested code, finds the root cause of bugs and runs Python and JavaScript right in the chat.'},
-    galaxy2:{d:'The next-generation thinker. Deeper step-by-step reasoning for math, science and research, with graphs, quizzes, 3D and its own answer checks.',ph:'Ask a math question… or type /help',back:'galaxy'}};
-  const pvList=()=>String(store.get(PK)||'').split(',').filter(x=>PV2[x]);
-  { const q=location.search.match(/[?&]preview=([\w.,-]+)/);
-    if(q){ if(q[1]==='off') store.set(PK,null);
-      else { const want=/^(2\.0|all)$/.test(q[1])?Object.keys(PV2):q[1].split(',').filter(x=>PV2[x]); if(want.length) store.set(PK,[...new Set([...pvList(),...want])].join(',')); } } }
-  const PVsoon={}; for(const id in PV2) PVsoon[id]={...MODELS.find(m=>m.id===id)};
-  function setPreview(on,ids){
-    for(const id of ids||Object.keys(PV2)){ const M=MODELS.find(m=>m.id===id); if(!M) continue;
-      if(on){ Object.assign(M,{lock:false,soon:false,badge:'NEW',d:PV2[id].d},PV2[id].ph?{ph:PV2[id].ph}:{}); if(store.get('neoxai-model')===id) mid=id; }
-      else { Object.assign(M,PVsoon[id]); if(mid===id) mid=PV2[id].back||'asteroid'; } }
-    renderModels(); }
-  window.nxPreview=setPreview;
-  if(pvList().length) setPreview(true,pvList());
+  try{ store.set('neoxai-preview',null); }catch(e){}   // the old Neo-2.0 preview switch is no longer needed: every model is public
 
   /* ---- run Python in the browser (Pyodide, in a background worker so it can be stopped) ---- */
   const PYV='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
