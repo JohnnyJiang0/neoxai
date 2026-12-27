@@ -646,6 +646,31 @@ body.nx-bh .hero h2{text-shadow:0 0 40px color-mix(in srgb,#7c5cff 60%,transpare
 body.nx-bh .send{box-shadow:0 0 22px color-mix(in srgb,#7c5cff 45%,transparent)}
 @keyframes nxbhSpin{to{--nxbh:360deg}}
 @media (prefers-reduced-motion:reduce){body.nx-bh .mbtn{animation:none}.nx-jump{animation:none}}
+/* ---- calmer reading layout: answers sit on the page, your messages in a soft bubble ---- */
+.msg.bot:not(.err){background:color-mix(in srgb,var(--bg) 72%,transparent);border-color:transparent;box-shadow:none;font-size:16px;line-height:1.72;padding:6px 18px 10px}
+.msg.bot:not(.err)::before{box-shadow:none}
+.msg.user{background:color-mix(in srgb,var(--fg) 11%,var(--bg));color:var(--fg);box-shadow:none;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:15.5px}
+.msg.user .nx-edit{background:var(--bg)}
+.msg.bot .nxm{border-top-color:transparent}
+.nxmeta{margin-left:auto;align-self:center;font-size:11.5px;color:var(--dim);letter-spacing:.2px;white-space:nowrap;padding-right:4px}
+@media (max-width:520px){.msg.bot:not(.err){padding:4px 2px 8px}.nxmeta{flex-basis:100%;margin:2px 0 0;padding-left:10px}}
+/* pinned chats */
+.nxi .nxpin.on{display:block;opacity:1;color:var(--fg)}.nxi .nxpin.on svg{fill:currentColor}
+/* Personalize dialog */
+.nxpers{width:min(480px,calc(100vw - 32px));border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--fg);padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.nxpers::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.nxpers h3{margin:0 0 4px;font-size:19px}.nxpers-sub{margin:0 0 16px;color:var(--dim);font-size:13px}
+.nxpers-f{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:13px;color:var(--dim)}
+.nxpers-f input,.nxpers-f textarea{font:inherit;font-size:14.5px;color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.nxpers-f input:focus,.nxpers-f textarea:focus{outline:2px solid var(--fg);outline-offset:1px}
+.nxpers-cnt{align-self:flex-end;font-size:11px}
+.nxpers fieldset{border:0;padding:0;margin:0 0 14px}.nxpers legend{font-size:12px;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:2px;padding:0}
+.nxseg{display:flex;gap:3px;background:color-mix(in srgb,var(--fg) 7%,var(--bg));border-radius:12px;padding:3px}
+.nxseg label{flex:1;position:relative}.nxseg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.nxseg span{display:block;text-align:center;padding:7px 4px;border-radius:9px;font-size:13px;color:var(--dim)}
+.nxseg input:checked+span{background:var(--fg);color:var(--bg);font-weight:700}.nxseg input:focus-visible+span{outline:2px solid var(--fg);outline-offset:1px}
+.nxpers-act{display:flex;gap:8px;align-items:center;margin-top:6px}.nxpers-act span{flex:1}
+.nxpers-save{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 </style>
 </head>
 <body>
@@ -873,7 +898,7 @@ renderModels();
 let dl=null,imgCaps=null,deepNext=false,ctl=null; sample=true;
 fetch('/api/chat').then(r=>r.json()).then(i=>{ if(i&&i.vision){ imgCaps={maxCount:3,maxInputBytes:20e6}; $('pick').accept='image/*'; $('attach').hidden=false; } }).catch(()=>{});
 async function ask(msgs,onText,opts){
-  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast),effort:eff})});
+  const res=await fetch('/api/chat',{method:'POST',signal:ctl&&ctl.signal,headers:{'Content-Type':'application/json',...(window.nxAuthHeader?window.nxAuthHeader():{})},body:JSON.stringify({messages:msgs,model:mid,memory:memText(),custom:(window.nxCustom?window.nxCustom():null),deep:(()=>{ const d=deepNext; deepNext=false; return d; })(),fast:!!(opts&&opts.fast),effort:eff})});
   if(!res.ok){ let m='',j={}; try{ j=await res.json(); m=j.error||''; }catch(e){} const er=new Error(m||('Server '+res.status)); er.status=res.status; er.thinking=!!j.thinking; er.retry=j.retry||0; er.usageLimit=j.usageLimit||null; throw er; }
   try{ const sh=res.headers.get('X-Neo-Sources'); if(sh){ const si=JSON.parse(decodeURIComponent(sh)), sq=si.find(x=>x.search), pg=si.filter(x=>!x.search), ok=pg.filter(x=>x.ok).map(x=>x.host), bad=pg.filter(x=>!x.ok).map(x=>x.host);
     note.textContent=[sq?(sq.ok?'Searched the web: '+sq.search:'Web search failed'):'',ok.length?'Read '+ok.join(', '):'',bad.length?'Could not open '+bad.join(', '):''].filter(Boolean).join(' · '); setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },7000); } }catch(e){}
@@ -1018,10 +1043,10 @@ const wide=()=>matchMedia('(min-width:900px)').matches;
 function closeSideMobile(){ if(!wide()) document.body.classList.remove('nxsb'); }
 const grp=ts=>{ const day=new Date().setHours(0,0,0,0); return ts>=day?'Today':ts>=day-864e5?'Yesterday':ts>=day-6*864e5?'Previous 7 days':'Older'; };
 function renderSide(){ const L=$('nxl'); if(!L) return; const q=$('nxq').value.trim().toLowerCase(); L.replaceChildren();
-  const list=[...chats].sort((a,b)=>b.ts-a.ts).filter(c=>!q||(c.title||'').toLowerCase().includes(q)||c.msgs.some(m=>(m.content||'').toLowerCase().includes(q)));
+  const list=[...chats].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts).filter(c=>!q||(c.title||'').toLowerCase().includes(q)||c.msgs.some(m=>(m.content||'').toLowerCase().includes(q)));
   if(!list.length){ const n=document.createElement('div'); n.className='nxn'; n.textContent=chats.length?'No chats match your search.':'Your chats will show up here.'; L.appendChild(n); return; }
   let last='';
-  list.forEach(c=>{ const g=grp(c.ts); if(g!==last){ const h=document.createElement('div'); h.className='nxg'; h.textContent=g; L.appendChild(h); last=g; }
+  list.forEach(c=>{ const g=c.pin?'Pinned':grp(c.ts); if(g!==last){ const h=document.createElement('div'); h.className='nxg'; h.textContent=g; L.appendChild(h); last=g; }
     const d=document.createElement('div'); d.className='nxi'+(c===cur?' on':''); d.onclick=()=>openChat(c);
     const t=document.createElement('span'); t.className='nxt'; t.textContent=c.title||'New chat'; t.title=t.textContent;
     const mkb=(l,tt,f)=>{ const x=document.createElement('button'); x.innerHTML=l; x.title=tt; x.onclick=e=>{ e.stopPropagation(); f(x); }; return x; };
@@ -1030,7 +1055,8 @@ function renderSide(){ const L=$('nxl'); if(!L) return; const q=$('nxq').value.t
       i.onkeydown=e=>{ if(e.key==='Enter') done(true); if(e.key==='Escape') done(false); }; i.onblur=()=>done(true); });
     let arm=0; const del=mkb(ICo('x'),'Delete this chat and what I learned in it',x=>{ if(!arm){ arm=1; x.textContent='Delete?'; x.classList.add('warn'); setTimeout(()=>{ arm=0; x.innerHTML=ICo('x'); x.classList.remove('warn'); },2500); return; }
       chats=chats.filter(k=>k!==c); if(cur===c) newChat(); saveChats(); });
-    d.append(t,ed,del); L.appendChild(d); }); }
+    const pn=mkb(ICo('star'),c.pin?'Unpin':'Pin to the top',()=>{ c.pin=!c.pin; saveChats(); }); pn.className='nxpin'+(c.pin?' on':'');
+    d.append(t,pn,ed,del); L.appendChild(d); }); }
 $('chats').onclick=()=>document.body.classList.toggle('nxsb');
 $('nxbk').onclick=()=>document.body.classList.remove('nxsb');
 $('snew').onclick=()=>newChat();
@@ -2048,7 +2074,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   /* ---- command palette ---- */
   const pd=dlg('nxpal','<h3>Command palette</h3><input class="nxi2" id="pq" placeholder="Type a command, a chat or a topic…" autocomplete="off"><div id="pl"></div>');
   const pq=pd.querySelector('#pq'),pl=pd.querySelector('#pl');let items=[],pi=0;
-  const acts=()=>[['New chat','Action',()=>newChat()],['Themes','Action',()=>tdlg.showModal()],['Calculator','Tool',()=>openCalc('c')],['Formula sheet','Tool',()=>openCalc('f')],['Periodic table','Tool',()=>window.nxOpenPeriodic()],['Question notebook','Tool',()=>openLab('nb')],['Graph Lab','Tool',()=>openLab('gl')],['Export this chat','Action',()=>$('exp').click()],['Show or hide chats','Action',()=>$('chats').click()],['Focus mode (hide menus)','Action',()=>document.body.classList.toggle('nxfocus')],['Study stats: '+statsMsg(),'Stats',()=>{}]]
+  const acts=()=>[['New chat','Action',()=>newChat()],['Themes','Action',()=>tdlg.showModal()],['Calculator','Tool',()=>openCalc('c')],['Formula sheet','Tool',()=>openCalc('f')],['Periodic table','Tool',()=>window.nxOpenPeriodic()],['Question notebook','Tool',()=>openLab('nb')],['Graph Lab','Tool',()=>openLab('gl')],['Export this chat','Action',()=>$('exp').click()],['Personalize NeoXAI','Action',()=>window.nxPersonalize&&window.nxPersonalize()],['Show or hide chats','Action',()=>$('chats').click()],['Focus mode (hide menus)','Action',()=>document.body.classList.toggle('nxfocus')],['Study stats: '+statsMsg(),'Stats',()=>{}]]
     .concat((typeof CMDS!=='undefined'?CMDS:[]).map(c=>[c[0]+' '+c[1],c[2],()=>cPick(c)])).concat((typeof chats!=='undefined'?chats:[]).map(c=>[c.title||'Untitled chat','Chat',()=>openChat(c)]));
   function pRender(){const q=pq.value.toLowerCase().trim();items=acts().filter(a=>!q||(a[0]+a[1]).toLowerCase().includes(q)).slice(0,40);pi=Math.min(pi,Math.max(0,items.length-1));pl.replaceChildren();
     items.forEach((a,i)=>{const d=E('div','pi'+(i===pi?' on':''));d.appendChild(E('span','',a[0]));d.appendChild(E('small','',a[1]));d.onclick=()=>run(i);pl.appendChild(d)});if(!items.length)pl.appendChild(E('div','pi','No matches'))}
@@ -2059,7 +2085,7 @@ chats.length?openChat([...chats].sort((a,b)=>b.ts-a.ts)[0]):newChat();
   const showStreak=()=>{note.textContent=statsMsg();setTimeout(()=>{note.textContent='NeoXAI can make mistakes, so double-check important answers.'},4500)};
   // The study tools live on their own page (/tools); its cards come back here as /?tool=name
   window.nxTool=n=>{const f={graph:()=>openLab('gl'),notebook:()=>openLab('nb'),calc:()=>openCalc('c'),formulas:()=>openCalc('f'),periodic:()=>window.nxOpenPeriodic(),palette:()=>openPal(),themes:()=>tdlg.showModal(),streak:showStreak}[n];if(f)f();return !!f};
-  const MM=[['wrench','Tools',()=>location.href='/tools'],['brush','Themes',()=>tdlg.showModal()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['bulb','Help',()=>location.href='/help']];
+  const MM=[['user','Personalize',()=>window.nxPersonalize&&window.nxPersonalize()],['wrench','Tools',()=>location.href='/tools'],['brush','Themes',()=>tdlg.showModal()],['download','Export this chat',()=>$('exp').click()],['focus','Focus mode',()=>document.body.classList.toggle('nxfocus')],['bulb','Help',()=>location.href='/help']];
   { const fx=document.createElement('button'); fx.type='button'; fx.className='nxfocus-exit'; fx.textContent='Exit focus'; fx.title='Exit focus mode (Esc)'; fx.onclick=()=>document.body.classList.remove('nxfocus'); document.body.appendChild(fx);   // focus mode hides the menu, so it needs its own way out
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('nxfocus')&&!document.querySelector('dialog[open]')) document.body.classList.remove('nxfocus'); }); }
   MM.forEach(m=>{const b=E('button','pmi');b.append(nxIcon(m[0]),E('span','',m[1]));m=[m[1],m[2]];b.onclick=()=>{mm.classList.remove('open');m[1]()};mm.appendChild(b)});
@@ -2901,6 +2927,58 @@ window.nxOpenPeriodic=function(s){
   /* keep the edit button and jump button up to date as messages come and go */
   let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; markEdit(); check(); }); }).observe($c,{childList:true});
   setInterval(()=>{ if(!busy&&!$c.querySelector('.nx-edit')&&$c.querySelector('.msg.user')) markEdit(); },1500);   // after an answer finishes
+})();
+</script>
+<script>
+/* ================= personalize, answer details, reading layout ================= */
+(()=>{
+  /* ---- Personalize: what to call you, answer length, tone and your own notes; saved on this device and sent with each message ---- */
+  const CK='neoxai-custom'; let C={}; try{ C=JSON.parse(localStorage.getItem(CK)||'{}')||{}; }catch(e){}
+  window.nxCustom=()=>(C.name||C.length||C.tone||C.text)?{name:C.name||'',length:C.length||'',tone:C.tone||'',text:C.text||''}:null;
+  const dlg=document.createElement('dialog'); dlg.className='nxpers'; dlg.setAttribute('aria-labelledby','nxpers-h');
+  const opt=(name,vals)=>vals.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"><span>${l}</span></label>`).join('');
+  dlg.innerHTML=`<form method="dialog">
+    <h3 id="nxpers-h">Personalize NeoXAI</h3>
+    <p class="nxpers-sub">Every model follows these in every chat. They stay on this device.</p>
+    <label class="nxpers-f"><span>What should NeoXAI call you?</span><input name="name" maxlength="40" autocomplete="given-name" placeholder="Your name or nickname"></label>
+    <fieldset><legend>Answer length</legend><div class="nxseg">${opt('length',[['','Auto'],['short','Short'],['detailed','Detailed']])}</div></fieldset>
+    <fieldset><legend>Tone</legend><div class="nxseg">${opt('tone',[['','Auto'],['friendly','Friendly'],['formal','Formal'],['fun','Fun']])}</div></fieldset>
+    <label class="nxpers-f"><span>Anything else NeoXAI should know?</span><textarea name="text" maxlength="1200" rows="4" placeholder="For example: I'm in 9th grade. Use metric units. Explain code like I'm a beginner."></textarea><small class="nxpers-cnt"></small></label>
+    <div class="nxpers-act"><button type="button" class="btn nxpers-clear">Clear all</button><span></span><button type="button" class="btn nxpers-cancel">Cancel</button><button type="submit" class="btn nxpers-save" value="save">Save</button></div>
+  </form>`;
+  document.body.appendChild(dlg);
+  const f=dlg.querySelector('form'), cnt=dlg.querySelector('.nxpers-cnt'), ta=f.elements.text;
+  const count=()=>{ cnt.textContent=ta.value.length+' / 1200'; }; ta.oninput=count;
+  const fill=v=>{ f.elements.name.value=v.name||''; ta.value=v.text||''; for(const k of ['length','tone']) [...f.querySelectorAll(`[name=${k}]`)].forEach(r=>r.checked=r.value===(v[k]||'')); count(); };
+  window.nxPersonalize=()=>{ fill(C); dlg.showModal(); f.elements.name.focus(); };
+  dlg.querySelector('.nxpers-cancel').onclick=()=>dlg.close();
+  dlg.querySelector('.nxpers-clear').onclick=()=>fill({});
+  f.onsubmit=e=>{ e.preventDefault(); const v=k=>(f.querySelector(`[name=${k}]:checked`)||{}).value||'';
+    C={name:f.elements.name.value.trim().slice(0,40),length:v('length'),tone:v('tone'),text:ta.value.trim().slice(0,1200)};
+    try{ localStorage.setItem(CK,JSON.stringify(C)); }catch(x){}
+    dlg.close(); if(window.nxSetGreet) window.nxSetGreet();
+    note.textContent=window.nxCustom()?'Saved. NeoXAI will follow your settings from your next message.':'Personal settings cleared.';
+    setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },4000); };
+  dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+  // greet people by the name they chose
+  if(window.nxSetGreet){ const g=document.querySelector('.nx-greet'); const _sg=window.nxSetGreet;
+    window.nxSetGreet=function(){ _sg(); if(C.name&&g&&!/,\s/.test(g.textContent)) g.textContent+=', '+C.name; }; window.nxSetGreet(); }
+
+  /* ---- under each finished answer: which model wrote it and how long it took ---- */
+  let t0=0, m0=null;
+  const _send=send; send=function(t,auto){ if(!busy){ t0=Date.now(); m0=mid; } return _send.apply(this,arguments); };
+  const nameOf=id=>{ const m=MODELS.find(x=>x.id===id); return m?m.name:''; };
+  const _tools=addTools; addTools=function(b,text){ const r=_tools.apply(this,arguments);
+    const last=history[history.length-1];
+    if(last&&last.role==='assistant'&&!last.model&&t0){ last.model=m0||mid; last.ms=Date.now()-t0; t0=0; try{ saveChats(); }catch(e){} }
+    const bar=b.querySelector('.nxm');
+    if(bar&&last&&last.role==='assistant'&&last.model&&last.content===text){
+      const m=document.createElement('span'); m.className='nxmeta';
+      const s=last.ms?Math.max(1,Math.round(last.ms/1000)):0;
+      m.textContent=nameOf(last.model)+(s?' · '+(s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'):'');
+      m.title=s?'Answered by '+nameOf(last.model)+' in '+s+' seconds':'Answered by '+nameOf(last.model);
+      bar.appendChild(m); }
+    return r; };
 })();
 </script>
 </body>
