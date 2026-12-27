@@ -632,6 +632,20 @@ table.t{margin:.7em 0 1em;font-size:14.5px;min-width:min(100%,280px)}
 }
 @media (max-width:380px){#mname .meffl{display:none}.hero .chips{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.hero .chip,.nxs .chip,#send{transition:none}.hero .chip:hover,.nxs .chip:hover{transform:none}}
+.nx-edit{position:absolute;left:-40px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--dim);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}
+.nx-edit svg{width:14px;height:14px}
+.msg.user{position:relative}
+.msg.user:hover .nx-edit,.nx-edit:focus-visible{opacity:1}.nx-edit:hover{color:var(--fg);border-color:var(--fg)}
+@media (hover:none){.nx-edit{opacity:.85}}
+.nx-jump{position:fixed;transform:translateX(-50%);width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);color:var(--fg);display:grid;place-items:center;cursor:pointer;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:nxIn .25s both}
+.nx-jump[hidden]{display:none}.nx-jump svg{width:18px;height:18px}.nx-jump:hover{border-color:var(--fg)}
+/* Blackhole: a slow-turning ring around the model button and a deeper glow on the title */
+@property --nxbh{syntax:'<angle>';inherits:false;initial-value:0deg}
+body.nx-bh .mbtn{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(from var(--nxbh),#7c5cff,#2dd4bf,#f472b6,#7c5cff) border-box;animation:nxbhSpin 6s linear infinite}
+body.nx-bh .hero h2{text-shadow:0 0 40px color-mix(in srgb,#7c5cff 60%,transparent),0 0 90px color-mix(in srgb,#2dd4bf 25%,transparent)}
+body.nx-bh .send{box-shadow:0 0 22px color-mix(in srgb,#7c5cff 45%,transparent)}
+@keyframes nxbhSpin{to{--nxbh:360deg}}
+@media (prefers-reduced-motion:reduce){body.nx-bh .mbtn{animation:none}.nx-jump{animation:none}}
 </style>
 </head>
 <body>
@@ -2293,7 +2307,16 @@ window.nxOpenPeriodic=function(s){
     ['hash','Instant','/factor 360'],
     ['swap','Convert','/convert 5 km to miles'],
     ['target','Practice','Give me 3 percentage problems, then check my answers'],
-    ['atom','Science','/periodic carbon']];
+    ['atom','Science','/periodic carbon'],
+    ['monitor','Website','Build a landing page for a bakery with a menu and opening hours','b'],
+    ['play','Game','Make a snake game I can play right here','b'],
+    ['check','App','Build a to-do app that remembers my tasks','b'],
+    ['wrench','Debug','Find the bug: for i in range(10) print(i)','b'],
+    ['calc','Tool','Make a tip calculator that splits the bill','b'],
+    ['brush','Design','Design a logo for a space-themed coffee shop','b']];
+  // Asteroid gets mostly build ideas, Galaxy only math and study ideas, Blackhole a mix of both.
+  const ideaPool=()=>{ const build=IDEAS.filter(x=>x[3]==='b'||x[1]==='Code'), think=IDEAS.filter(x=>x[3]!=='b');
+    return /^asteroid/.test(mid)?[...build,...build,...think.slice(0,4)]:/^galaxy|nebula/.test(mid)?think:IDEAS; };
   const hero=heroNode, chipBox=hero.querySelector('.chips');
   const nameOf=()=>{ const facts=[].concat(...chats.map(c=>c.mem||[]),(cur&&cur.mem)||[]);
     for(const f of facts){ const m=String(f).match(/\b(?:name is|called|goes by)\s+([A-Z][\w'-]{1,20})/i); if(m) return m[1][0].toUpperCase()+m[1].slice(1); } return ''; };
@@ -2302,10 +2325,11 @@ window.nxOpenPeriodic=function(s){
     greet.textContent=(h<5?'Up late':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(n?', '+n:''); }
   window.nxSetGreet=setGreet;
   // idea cards; "Other ideas" deals a fresh set of 6
-  function deal(){ const pool=IDEAS.slice(); for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  function deal(){ const pool=[...new Map(ideaPool().map(x=>[x[2],x])).values()]; for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
     chipBox.replaceChildren(); pool.slice(0,6).forEach(([ic,cat,q],i)=>{ const b=E('button','chip'); b.style.setProperty('--i',i);
       const icon=E('span','ci-ic'); icon.innerHTML=ICo(ic); const body=E('span'); body.append(E('small',null,cat),document.createTextNode(q)); b.append(icon,body);
       b.onclick=()=>send(q); chipBox.appendChild(b); }); }
+  window.nxDeal=deal;
   const shuf=E('button','nx-shuffle'); shuf.innerHTML=IC('redo')+'Other ideas'; shuf.onclick=deal; chipBox.after(shuf);
   setGreet(); deal();
   const _new=newChat; newChat=function(){ const r=_new.apply(this,arguments); setGreet(); deal(); return r; };
@@ -2534,7 +2558,7 @@ window.nxOpenPeriodic=function(s){
 
   /* ---- keyboard shortcuts panel (press ?) ---- */
   const kd=E('dialog','nxd'); kd.id='nxkeys'; document.body.appendChild(kd);
-  const KEYS=[['Enter','Send your message'],['Shift + Enter','New line'],['/','Show every command'],['Ctrl/⌘ + K','Command palette'],['Esc','Close menus and panels'],['?','Show these shortcuts']];
+  const KEYS=[['Enter','Send your message'],['Shift + Enter','New line'],['↑','Edit your last message (empty box)'],['/','Show every command'],['Ctrl/⌘ + K','Command palette'],['Esc','Close menus and panels'],['?','Show these shortcuts']];
   kd.innerHTML='<div class="ctabs"><h3 style="flex:1;margin:0">Keyboard shortcuts</h3><button class="btn still" aria-label="Close">'+ICo('x')+'</button></div>'+KEYS.map(([k,d])=>'<div class="kk"><span>'+d+'</span><kbd>'+k+'</kbd></div>').join('');
   kd.querySelector('button').onclick=()=>kd.close(); kd.addEventListener('click',e=>{ if(e.target===kd) kd.close(); });
   window.nxOpenKeys=()=>kd.showModal();   // opened from the Tools page (/?tool=keys) or with ?
@@ -2831,6 +2855,52 @@ window.nxOpenPeriodic=function(s){
   const t=new URLSearchParams(location.search).get('tool'); if(!t) return;
   try{ window.history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
   setTimeout(()=>{ if(t==='keys'&&window.nxOpenKeys) window.nxOpenKeys(); else if(window.nxTool) window.nxTool(t); },350);
+})();
+</script>
+<script>
+/* ================= extras: edit your last message, jump to the latest answer, Blackhole look, model-aware ideas ================= */
+(()=>{
+  const $c=$('chat');
+  /* ---- Blackhole look and fresh idea cards when the model changes ---- */
+  let lastMid=null;
+  const sync=()=>{ document.body.classList.toggle('nx-bh',mid==='blackhole');
+    if(mid!==lastMid){ const first=lastMid===null; lastMid=mid; if(!first&&document.getElementById('hero')&&window.nxDeal) window.nxDeal(); } };
+  const _rm=renderModels; renderModels=function(){ const r=_rm.apply(this,arguments); sync(); return r; }; sync();
+
+  /* ---- edit your last message: pencil on hover (or press the Up arrow in an empty box) ---- */
+  function editLast(){ if(busy) return false;
+    let i=history.length-1; while(i>=0&&history[i].role!=='user') i--; if(i<0) return false;
+    const m=history[i]; if(m.imgs&&m.imgs.length) return false;   // photos cannot be put back in the box
+    const users=[...$c.querySelectorAll('.msg.user')], el=users[users.length-1]; if(!el) return false;
+    while(el.nextSibling) el.nextSibling.remove(); el.remove();
+    const prev=$c.lastElementChild; if(prev&&prev.classList.contains('mswitch')) prev.remove();
+    history.splice(i);
+    if(!history.length){ const k=chats.indexOf(cur); if(k>=0) chats.splice(k,1); saveChats(); newChat(); }
+    else { saveChats(); const lb=[...$c.querySelectorAll('.msg.bot')].pop(), lm=history[history.length-1]; if(lb&&lm&&lm.role==='assistant') addTools(lb,lm.content); }
+    inp.value=m.content; inp.dispatchEvent(new Event('input')); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);
+    note.textContent='Edit your message and press Enter to send it again.';
+    setTimeout(()=>{ note.textContent='NeoXAI can make mistakes, so double-check important answers.'; },4000);
+    return true; }
+  window.nxEditLast=editLast;
+  function markEdit(){ $c.querySelectorAll('.nx-edit').forEach(x=>x.remove()); if(busy) return;
+    const users=$c.querySelectorAll('.msg.user'), el=users[users.length-1]; if(!el||el.querySelector('img.up')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='nx-edit'; b.title='Edit message'; b.setAttribute('aria-label','Edit your last message');
+    b.innerHTML=ICo('pencil'); b.onclick=e=>{ e.stopPropagation(); editLast(); }; el.appendChild(b); }
+  inp.addEventListener('keydown',e=>{ if(e.key==='ArrowUp'&&!inp.value&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&editLast()) e.preventDefault(); });
+
+  /* ---- jump to the latest answer when you scroll up ---- */
+  const jump=document.createElement('button'); jump.type='button'; jump.className='nx-jump'; jump.hidden=true;
+  jump.setAttribute('aria-label','Jump to the latest message'); jump.innerHTML=ICo('down');
+  jump.onclick=()=>$c.scrollTo({top:$c.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.body.appendChild(jump);
+  const place=()=>{ const r=$c.getBoundingClientRect(), bar=document.querySelector('.bar'), br=bar&&bar.getBoundingClientRect();
+    jump.style.left=(r.left+r.width/2)+'px'; jump.style.bottom=(br&&br.height?innerHeight-br.top+14:110)+'px'; };
+  const check=()=>{ const away=$c.scrollHeight-$c.scrollTop-$c.clientHeight>240; if(away!==!jump.hidden){ jump.hidden=!away; if(away) place(); } };
+  $c.addEventListener('scroll',check,{passive:true}); addEventListener('resize',()=>{ if(!jump.hidden) place(); });
+
+  /* keep the edit button and jump button up to date as messages come and go */
+  let q=0; new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; markEdit(); check(); }); }).observe($c,{childList:true});
+  setInterval(()=>{ if(!busy&&!$c.querySelector('.nx-edit')&&$c.querySelector('.msg.user')) markEdit(); },1500);   // after an answer finishes
 })();
 </script>
 </body>
