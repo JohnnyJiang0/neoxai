@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "NeoXAI Browser",
+  "version": "1.0.0",
+  "description": "Tell NeoXAI what to do and it works in your Chrome tab: it reads the page, clicks and types, and asks before anything risky.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "scripting", "tabs", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open NeoXAI Browser", "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" } },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+N" }, "description": "Open NeoXAI Browser" } }
+}
