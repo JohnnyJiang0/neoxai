@@ -132,6 +132,12 @@ h2 b,.ph h1 b{background:linear-gradient(110deg,var(--fg) 38%,color-mix(in srgb,
 .keys{border:1px solid var(--line);border-radius:20px;background:var(--glass);backdrop-filter:blur(12px);overflow:hidden}
 .keys div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line)}.keys div:last-child{border:0}
 kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:3px 9px;background:var(--bubble);white-space:nowrap}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.app{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--glass);backdrop-filter:blur(8px)}
+.app h3{margin:0 0 6px;font-size:16px;letter-spacing:1px}.app p,.app li{color:var(--dim);font-size:14px;line-height:1.6}.app ol{padding-left:20px;margin:8px 0}
+.snip{position:relative;margin:8px 0}.snip pre{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,var(--bg));overflow-x:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre}
+.snip button{position:absolute;top:6px;right:6px;font:inherit;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer}
+.app code{font:12.5px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 </style>
 </head>
 <body>
@@ -159,6 +165,39 @@ kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1p
         <div class="mod soon"><b>Neo-1.0 Nebula <span class="chip2 off">SOON</span></b><p>A coach that leads you with hints and questions so you solve it yourself.</p></div>
       </div>
       <p class="lead small">Neo-1.0 Asteroid and Galaxy are outdated but still work, with no usage limit. Find them under <b>Show outdated models</b> at the bottom of the model menu.</p>
+    </section>
+
+    <section class="sect" id="apps">
+      <h2>Use NeoXAI in <b>other apps</b></h2>
+      <div class="apps">
+        <div class="app" id="roblox">
+          <h3>NeoXAI for Roblox (MCP)</h3>
+          <p>Connect NeoXAI to any app that supports MCP, like Claude, Cursor or VS Code, and it gets five Roblox tools: write a script, fix a script, explain code, check for exploits, and plan a game. Answers are modern Luau and say exactly where each script goes.</p>
+          <p>Server address:</p>
+          <div class="snip"><pre>https://chat.neoxai.website/mcp</pre><button type="button">Copy</button></div>
+          <p>For apps that use a JSON config file, like Cursor:</p>
+          <div class="snip"><pre>{
+  "mcpServers": {
+    "neoxai-roblox": {
+      "url": "https://chat.neoxai.website/mcp"
+    }
+  }
+}</pre><button type="button">Copy</button></div>
+          <p>In Claude Code: <code>claude mcp add --transport http neoxai-roblox https://chat.neoxai.website/mcp</code></p>
+          <p>Then ask, for example, “use NeoXAI to write a coin system with a leaderboard”. It shares your NeoXAI usage limit.</p>
+        </div>
+        <div class="app" id="browser">
+          <h3>NeoXAI Browser (Chrome)</h3>
+          <p>A Chrome extension that does tasks in your tab: tell it what you want, and it reads the page, clicks, types and scrolls one step at a time while you watch. It asks before buying, sending, deleting or anything else risky, never types passwords or card numbers, and you can press Stop at any time.</p>
+          <ol>
+            <li><a href="/neoxai-browser.zip" download>Download NeoXAI Browser</a> and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+            <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+            <li>Pin it, then click its icon (or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>) to open it beside the page.</li>
+          </ol>
+          <p>Chrome 116 or newer. It works on normal websites; Chrome doesn’t let extensions control its own pages like settings or the Web Store. It shares your NeoXAI usage limit.</p>
+        </div>
+      </div>
     </section>
 
     <section class="sect" id="commands">
@@ -192,6 +231,7 @@ kbd{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1p
       <details><summary>How do I get my chats on another device?</summary><p>Sign in with the same account on both devices. Your chats sync on their own; you can also choose “Sync now” in the account menu (tap your initial, top right).</p></details>
       <details><summary>How do I delete a chat?</summary><p>Delete it from the sidebar. If you’re signed in, it’s removed from your other devices too.</p></details>
       <details><summary>Can I upload a photo of a problem?</summary><p>Yes. Use the plus button next to the message box to add photos or files.</p></details>
+      <details><summary>Can NeoXAI work in other apps?</summary><p>Yes. Roblox developers can connect the NeoXAI for Roblox MCP server to apps like Claude, Cursor or VS Code, and the NeoXAI Browser extension does tasks for you in Chrome. See <a href="#apps">Use NeoXAI in other apps</a>.</p></details>
       <details><summary>Can NeoXAI answer the way I like?</summary><p>Yes. Open the menu (the three dots, top right) and choose <b>Personalize</b>. Tell it what to call you, pick short or detailed answers and a tone, and add notes like your grade or “use metric units”. Every model follows them. They’re saved on this device.</p></details>
       <details><summary>How do I keep a chat at the top?</summary><p>Hover over it in the sidebar and tap the star to pin it. Pinned chats stay at the top until you unpin them.</p></details>
       <details><summary>Can I change a message I already sent?</summary><p>Yes, your latest one. Hover over it and tap the pencil, or press <kbd>↑</kbd> in an empty message box. Your message goes back into the box so you can fix it and send it again; the old answer is removed.</p></details>
@@ -301,5 +341,6 @@ init();
   }
 })();
 </script>
+<script>document.querySelectorAll('.snip button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})})</script>
 </body>
 </html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeoXAI Browser</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1><b>NEO</b>X<b>AI</b> <span>Browser</span></h1>
+    <button id="gear" class="icon" type="button" aria-label="Settings" aria-expanded="false" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <section id="settings" hidden>
+    <label>NeoXAI server<input id="server" type="url" spellcheck="false"></label>
+    <label class="row"><input id="shots" type="checkbox"> Send a screenshot with each step (more accurate, uses more of your limit)</label>
+    <label class="row"><input id="approveAll" type="checkbox"> Ask me before every click and typing, not only risky ones</label>
+    <p class="fine">Your limit is shared with the NeoXAI chat. Pages you visit are sent to NeoXAI only while a task is running.</p>
+  </section>
+
+  <main id="log" aria-live="polite">
+    <div class="intro" id="intro">
+      <p class="big">What should I do in this tab?</p>
+      <p>I read the page, then click, type and scroll for you, one step at a time. You see every step, and I ask before buying, sending, deleting or anything else risky. I never type passwords or card numbers.</p>
+      <div class="ideas">
+        <button type="button">Find the cheapest flight from Copenhagen to London next Friday</button>
+        <button type="button">Summarize this page in five bullet points</button>
+        <button type="button">Search Wikipedia for black holes and open the article</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div id="status" class="status" hidden><span class="dot"></span><span id="statusText">Working…</span><button id="stop" type="button">Stop</button></div>
+    <form id="form">
+      <textarea id="task" rows="2" placeholder="Tell NeoXAI what to do…" aria-label="Task"></textarea>
+      <button id="go" type="submit" aria-label="Start">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+      </button>
+    </form>
+    <p class="fine">NeoXAI can make mistakes. Watch what it does and press Stop at any time.</p>
+  </footer>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
